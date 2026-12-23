@@ -141,6 +141,22 @@
     .phase4-card { margin-top:12px; background:rgba(36,25,19,.92); border:1px solid #756044; border-radius:5px; padding:13px 18px; color:#e9ddbd; display:flex; justify-content:space-between; }
     .phase4-card.unlocked { opacity:1; border-color:#d8ad58; }
     .phase4-card.locked { opacity:.65; }
+    .phase4 .target span { color:#8d5c32; }
+    .phase4 .monochord { top:59%; }
+    .phase4 .bridge { transition:left 80ms ease-out; }
+    .phase4.dragging .bridge { transition:left 30ms linear; }
+    .phase4 .string.vibrating { animation:vibrate4 .055s linear infinite alternate; filter:drop-shadow(0 0 7px #fff2a6); }
+    @keyframes vibrate4 { from { transform:translateY(-4px) scaleY(.7); } to { transform:translateY(4px) scaleY(1.5); } }
+    .position-feedback { position:absolute; z-index:12; left:50%; top:31%; transform:translate(-50%,-50%); color:#f5d875; font-size:23px; font-weight:bold; text-shadow:0 3px 3px #000; opacity:0; pointer-events:none; }
+    .position-feedback.show { animation:feedbackPop .65s ease-out; }
+    @keyframes feedbackPop { 0% { opacity:0; transform:translate(-50%,-50%) scale(.7); } 25% { opacity:1; transform:translate(-50%,-50%) scale(1.12); } 100% { opacity:0; transform:translate(-50%,-75%) scale(1); } }
+    .level-success { position:absolute; z-index:20; inset:0; display:none; place-items:center; background:rgba(28,20,15,.86); backdrop-filter:blur(3px); }
+    .level-success.show { display:grid; }
+    .level-success-box { text-align:center; color:#fff1c8; background:#553827; border:4px double #d7ad5d; padding:28px 48px; box-shadow:0 12px 40px #000; }
+    .level-success-box h2 { margin:0 0 8px; font-size:38px; color:#f2cf72; }
+    .level-success-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
+    .level2-card { margin-top:12px; background:rgba(36,25,19,.92); border:1px solid #756044; border-radius:5px; padding:13px 18px; color:#e9ddbd; display:flex; justify-content:space-between; }
+    .level2-card.locked { opacity:.65; } .level2-card.unlocked { border-color:#d8ad58; }
     .complete {
       position:absolute; z-index:20; inset:0; display:none; place-items:center;
       background:rgba(28,20,15,.82); backdrop-filter:blur(3px);
@@ -164,6 +180,8 @@
       <button type="button" class="active" data-view="phase1">Phase 1</button>
       <button type="button" data-view="phase2" disabled>Phase 2</button>
       <button type="button" data-view="phase3">Phase 3</button>
+      <button type="button" data-view="phase4" disabled>Phase 4</button>
+      <button type="button" data-view="phase5" disabled>Level 2 · Phase 5</button>
     </nav>
     <div class="phase-view" id="phase1View">
     <header>
@@ -254,6 +272,53 @@
         <div class="phase4-card locked" id="phase4Card">
           <div><strong>Phase 4</strong><br><small id="phase4Status">Locked</small></div>
           <div class="lock" id="phase4Lock">🔒</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-view hidden" id="phase4View">
+      <header>
+        <div>
+          <h1>Level 1 · Phase 4</h1>
+          <div class="subtitle">First Perfect Ratio</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Time</small><strong id="phase4Timer">45</strong></div>
+          <div class="stat"><small>Score</small><strong id="phase4Score">0</strong></div>
+          <div class="combo"><small>Combo</small><strong id="phase4Combo">0×</strong></div>
+        </div>
+      </header>
+      <section class="scene phase4" id="phase4Scene" aria-label="First perfect ratio puzzle">
+        <div class="gear"></div>
+        <div class="window"><div class="moon"></div></div>
+        <div class="target">Perfect Ratio <span>1 : 4</span></div>
+        <div class="table"></div>
+        <div class="position-feedback" id="positionFeedback">Perfect Position!</div>
+        <div class="monochord" id="phase4Monochord">
+          <div class="rail"></div>
+          <div class="string" id="phase4String"></div>
+          <div class="node left"></div>
+          <div class="node right"></div>
+          <div class="bridge" id="phase4Bridge" role="slider" aria-label="Movable bridge" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0"></div>
+          <div class="ratio-line" id="phase4Ratio">Segments 50 : 50</div>
+        </div>
+        <div class="level-success" id="levelSuccess">
+          <div class="level-success-box">
+            <h2>Level 1 Completed</h2>
+            <div>Perfect 1:4 ratio achieved</div>
+            <div id="levelFinalScore"></div>
+            <button id="phase5Button" type="button">Enter Level 2 · Phase 5 →</button>
+          </div>
+        </div>
+      </section>
+      <div class="panel">
+        <div class="instructions">
+          <strong>Instructions:</strong> Place the bridge at the exact <kbd>1 : 4</kbd> division.
+          Use <kbd>←</kbd> / <kbd>→</kbd> or drag smoothly. Valid positions are 20% or 80%.
+        </div>
+        <div class="level2-card locked" id="level2Card">
+          <div><strong>Level 2 · Phase 5</strong><br><small id="level2Status">Locked</small></div>
+          <div id="level2Lock">🔒</div>
         </div>
       </div>
     </div>
@@ -350,7 +415,7 @@
       });
 
       const countdown = setInterval(() => {
-        if (completed || document.getElementById('phase3View').classList.contains('hidden')) return;
+        if (completed || document.getElementById('phase1View').classList.contains('hidden')) return;
         seconds -= 1;
         timerEl.textContent = seconds;
         if (seconds <= 0) {
@@ -374,11 +439,17 @@
           alert('Phase 2 is unlocked!');
           return;
         }
+        if (button.dataset.view === 'phase5') {
+          alert('Level 2 · Phase 5 unlocked!');
+          return;
+        }
         document.querySelectorAll('.phase-nav button').forEach((item) => item.classList.remove('active'));
         button.classList.add('active');
         document.getElementById('phase1View').classList.toggle('hidden', button.dataset.view !== 'phase1');
         document.getElementById('phase3View').classList.toggle('hidden', button.dataset.view !== 'phase3');
+        document.getElementById('phase4View').classList.toggle('hidden', button.dataset.view !== 'phase4');
         if (button.dataset.view === 'phase3') document.getElementById('phase3Bridge').focus({ preventScroll: true });
+        if (button.dataset.view === 'phase4') document.getElementById('phase4Bridge').focus({ preventScroll: true });
       });
     });
 
@@ -453,6 +524,8 @@
         phase4Card.classList.add('unlocked');
         phase4Status.textContent = 'Unlocked';
         phase4Lock.textContent = '🔓';
+        const phase4Nav = document.querySelector('.phase-nav [data-view="phase4"]');
+        if (phase4Nav) phase4Nav.disabled = false;
       }
 
       monochord.addPointerCapture = monochord.setPointerCapture;
@@ -494,11 +567,136 @@
       });
 
       document.getElementById('phase4Button').addEventListener('click', () => {
-        alert('Phase 4 unlocked!');
+        const phase4Nav = document.querySelector('.phase-nav [data-view="phase4"]');
+        if (phase4Nav) phase4Nav.disabled = false;
+        document.querySelector('.phase-nav [data-view="phase4"]').click();
       });
 
       const countdown = setInterval(() => {
+        if (completed || document.getElementById('phase3View').classList.contains('hidden')) return;
+        seconds -= 1;
+        timerEl.textContent = seconds;
+        if (seconds <= 0) {
+          clearInterval(countdown);
+          timerEl.textContent = '0';
+          ratioLine.textContent = 'Time expired — press R to retry';
+        }
+      }, 1000);
+
+      setBridge(position);
+    })();
+
+    (() => {
+      const monochord = document.getElementById('phase4Monochord');
+      const scene = document.getElementById('phase4Scene');
+      const bridge = document.getElementById('phase4Bridge');
+      const string = document.getElementById('phase4String');
+      const ratioLine = document.getElementById('phase4Ratio');
+      const timerEl = document.getElementById('phase4Timer');
+      const scoreEl = document.getElementById('phase4Score');
+      const comboEl = document.getElementById('phase4Combo');
+      const feedback = document.getElementById('positionFeedback');
+      const success = document.getElementById('levelSuccess');
+      const finalScore = document.getElementById('levelFinalScore');
+      const level2Card = document.getElementById('level2Card');
+      const level2Status = document.getElementById('level2Status');
+      const level2Lock = document.getElementById('level2Lock');
+
+      let position = 50;
+      let targetPosition = 50;
+      let seconds = 45;
+      let score = 0;
+      let combo = 0;
+      let completed = false;
+      let dragging = false;
+
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      function setBridge(value) {
+        position = clamp(value, 5, 95);
+        bridge.style.left = position + '%';
+        bridge.setAttribute('aria-valuenow', Math.round(position));
+        ratioLine.textContent = `Segments ${position.toFixed(1)} : ${(100 - position).toFixed(1)}  (1:4 target)`;
+        const nearTarget = Math.abs(position - 20) < 2 || Math.abs(position - 80) < 2;
+        if (nearTarget) ratioLine.textContent += ' — Perfect zone';
+      }
+      function setFromPointer(clientX) {
+        const rect = monochord.getBoundingClientRect();
+        targetPosition = clamp((clientX - rect.left) / rect.width * 100, 5, 95);
+        setBridge(targetPosition);
+      }
+      function showFeedback() {
+        feedback.classList.remove('show');
+        void feedback.offsetWidth;
+        feedback.classList.add('show');
+      }
+      function checkExactRatio() {
         if (completed) return;
+        const exact = Math.abs(position - 20) < 0.35 || Math.abs(position - 80) < 0.35;
+        if (!exact) {
+          combo = 0;
+          comboEl.textContent = '0×';
+          return;
+        }
+        combo += 1;
+        comboEl.textContent = combo + '×';
+        showFeedback();
+        score += 150 + (combo * 40) + seconds;
+        scoreEl.textContent = score;
+        completed = true;
+        clearInterval(countdown);
+        string.classList.add('vibrating');
+        success.classList.add('show');
+        finalScore.textContent = `Score ${score}`;
+        level2Card.classList.remove('locked');
+        level2Card.classList.add('unlocked');
+        level2Status.textContent = 'Unlocked';
+        level2Lock.textContent = '🔓';
+        const phase5Nav = document.querySelector('.phase-nav [data-view="phase5"]');
+        if (phase5Nav) phase5Nav.disabled = false;
+      }
+
+      monochord.addEventListener('pointerdown', (event) => {
+        dragging = true;
+        scene.classList.add('dragging');
+        monochord.setPointerCapture(event.pointerId);
+        setFromPointer(event.clientX);
+      });
+      monochord.addEventListener('pointermove', (event) => {
+        if (dragging) setFromPointer(event.clientX);
+      });
+      monochord.addEventListener('pointerup', (event) => {
+        if (!dragging) return;
+        dragging = false;
+        scene.classList.remove('dragging');
+        if (monochord.hasPointerCapture(event.pointerId)) monochord.releasePointerCapture(event.pointerId);
+        checkExactRatio();
+      });
+      monochord.addEventListener('pointercancel', () => {
+        dragging = false;
+        scene.classList.remove('dragging');
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if (document.getElementById('phase4View').classList.contains('hidden')) return;
+        if (completed && event.key.toLowerCase() !== 'r') return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+          if (event.key.toLowerCase() === 'r' && seconds <= 0) location.reload();
+          return;
+        }
+        event.preventDefault();
+        targetPosition = clamp(targetPosition + (event.key === 'ArrowRight' ? 1 : -1), 5, 95);
+        setBridge(targetPosition);
+        checkExactRatio();
+      });
+
+      document.getElementById('phase5Button').addEventListener('click', () => {
+        const phase5Nav = document.querySelector('.phase-nav [data-view="phase5"]');
+        if (phase5Nav) phase5Nav.disabled = false;
+        document.querySelector('.phase-nav [data-view="phase5"]').click();
+      });
+
+      const countdown = setInterval(() => {
+        if (completed || document.getElementById('phase4View').classList.contains('hidden')) return;
         seconds -= 1;
         timerEl.textContent = seconds;
         if (seconds <= 0) {
