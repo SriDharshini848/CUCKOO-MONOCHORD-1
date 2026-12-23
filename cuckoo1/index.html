@@ -566,6 +566,45 @@
     .phase19-success-box { text-align:center; color:#fff1c8; background:#553827; border:4px double #d7ad5d; padding:28px 48px; box-shadow:0 12px 40px #000; }
     .phase19-success-box h2 { margin:0 0 8px; font-size:38px; color:#f2cf72; }
     .phase19-success-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
+    .phase20-rack { width:84%; margin:34px auto 0; display:grid; gap:14px; }
+    .phase20-string { position:relative; height:46px; opacity:.38; }
+    .phase20-string.active { opacity:1; } .phase20-string.done { opacity:.86; }
+    .phase20-string.done .string { animation:vibrate20 .012s linear infinite alternate; filter:drop-shadow(0 0 14px #fff2a6); }
+    @keyframes vibrate20 { from { transform:translateY(-10px) scaleY(.25); } to { transform:translateY(10px) scaleY(2.4); } }
+    .phase20-string .rail { top:16px; } .phase20-string .string { top:15px; }
+    .phase20-string .node { top:-5px; height:40px; }
+    .phase20-string .bridge { top:-11px; height:62px; transition:left 16ms ease-out; }
+    .phase20-label { position:absolute; left:-82px; top:2px; color:#eee1bd; font-weight:bold; }
+    .phase20-status { position:absolute; right:-92px; top:2px; color:#e68a79; font-weight:bold; }
+    .phase20-string.done .phase20-status { color:#91db93; }
+    .grand-weight { position:absolute; z-index:8; top:-58px; width:2px; height:88px; background:#59402f; transform-origin:50% 0; pointer-events:none; }
+    .grand-weight::after { content:""; position:absolute; left:-10px; bottom:-18px; width:22px; height:22px; border-radius:50%; background:#d1a76d; border:3px solid #39251b; }
+    .grand-weight.g1 { left:14%; animation:grand1 .28s ease-in-out infinite alternate; }
+    .grand-weight.g2 { left:86%; animation:grand2 .24s ease-in-out infinite alternate-reverse; }
+    .grand-weight.g3 { left:50%; animation:grand3 .36s ease-in-out infinite alternate; }
+    @keyframes grand1 { from { transform:rotate(-76deg); } to { transform:rotate(76deg); } }
+    @keyframes grand2 { from { transform:rotate(-78deg); } to { transform:rotate(78deg); } }
+    @keyframes grand3 { 0%,100% { transform:rotate(-48deg) translateX(-9px); } 50% { transform:rotate(48deg) translateX(9px); } }
+    .grand-pendulum { position:absolute; z-index:9; top:-72px; width:3px; height:102px; background:#59402f; transform-origin:50% 0; animation:grandpendulum .68s ease-in-out infinite alternate; pointer-events:none; }
+    .grand-pendulum::after { content:""; position:absolute; left:-14px; bottom:-23px; width:31px; height:31px; border-radius:50%; background:#d2b078; border:3px solid #39251b; }
+    .grand-pendulum.gp1 { left:30%; } .grand-pendulum.gp2 { left:70%; animation-direction:alternate-reverse; }
+    @keyframes grandpendulum { from { transform:rotate(-58deg); } to { transform:rotate(58deg); } }
+    .phase20-feedback { position:absolute; z-index:12; left:50%; top:12%; transform:translate(-50%,-50%); font-size:24px; font-weight:bold; text-shadow:0 3px 3px #000; opacity:0; pointer-events:none; }
+    .phase20-feedback.correct { color:#91db93; } .phase20-feedback.danger { color:#ff806f; }
+    .phase20-feedback.show { animation:phase20Feedback .7s ease-out; }
+    @keyframes phase20Feedback { 0% { opacity:0; transform:translate(-50%,-50%) scale(.7); } 25% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 100% { opacity:0; transform:translate(-50%,-75%) scale(1); } }
+    .phase20.collision-flash { animation:phase20Collision .35s ease-out; }
+    @keyframes phase20Collision { 0%,100% { box-shadow:0 18px 35px rgba(0,0,0,.55), inset 0 0 0 3px #806044; } 50% { box-shadow:0 18px 35px rgba(0,0,0,.55), inset 0 0 45px rgba(255,75,53,.9); } }
+    .grandmaster-victory { position:absolute; z-index:30; inset:0; display:none; place-items:center; background:rgba(18,12,9,.92); backdrop-filter:blur(5px); overflow:hidden; }
+    .grandmaster-victory.show { display:grid; animation:victoryReveal 1s ease-out; }
+    @keyframes victoryReveal { from { opacity:0; } to { opacity:1; } }
+    .grandmaster-victory::before,.grandmaster-victory::after { content:"✦"; position:absolute; font-size:70px; color:#f2cf72; opacity:.35; animation:sparkle 1.4s ease-in-out infinite alternate; }
+    .grandmaster-victory::before { left:12%; top:18%; } .grandmaster-victory::after { right:12%; bottom:18%; animation-delay:.5s; }
+    @keyframes sparkle { from { transform:scale(.6) rotate(0deg); opacity:.2; } to { transform:scale(1.3) rotate(90deg); opacity:.8; } }
+    .victory-box { text-align:center; color:#fff1c8; background:#553827; border:5px double #f2cf72; padding:34px 56px; box-shadow:0 20px 70px #000; animation:victoryPop .8s ease-out; }
+    @keyframes victoryPop { from { transform:scale(.6); } 70% { transform:scale(1.08); } to { transform:scale(1); } }
+    .victory-box h2 { margin:0 0 10px; font-size:46px; color:#f2cf72; }
+    .victory-box button { margin-top:18px; border:0; background:#d8ad58; color:#322217; padding:11px 20px; font:inherit; font-weight:bold; cursor:pointer; }
     @media (max-width:700px) {
       .game { padding:14px 10px 25px; }
       header { align-items:flex-start; } .stats { gap:5px; } .stat { min-width:68px; padding:6px; }
@@ -1585,6 +1624,85 @@
         </div>
       </div>
     </div>
+    <div class="phase-view hidden" id="phase20View">
+      <header>
+        <div>
+          <h1>Level 5 · Phase 20</h1>
+          <div class="subtitle">Grandmaster Finale</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Time</small><strong id="phase20Timer">55</strong></div>
+          <div class="stat"><small>Score</small><strong id="phase20Score">0</strong></div>
+          <div class="combo"><small>Combo</small><strong id="phase20Combo">0×</strong></div>
+        </div>
+      </header>
+      <section class="scene phase20" id="phase20Scene" aria-label="Grandmaster finale">
+        <div class="gear"></div><div class="window"><div class="moon"></div></div>
+        <div class="target">Grandmaster <span>Five Exact Ratios</span></div>
+        <div class="table"></div>
+        <div class="phase20-feedback" id="phase20Feedback"></div>
+        <div class="phase20-rack">
+          <div class="phase20-string active" data-index="0" data-target="33.333">
+            <div class="phase20-label">1:2</div><div class="grand-pendulum gp1"></div><div class="grand-weight g1"></div>
+            <div class="rail"></div><div class="string"></div><div class="node left"></div><div class="node right"></div>
+            <div class="bridge" data-position="35" role="slider" aria-label="Grandmaster 1:2 bridge" tabindex="0"></div>
+            <div class="bridge" data-position="55" role="slider" aria-label="Grandmaster 1:2 bridge two" tabindex="-1"></div>
+            <div class="bridge" data-position="75" role="slider" aria-label="Grandmaster 1:2 bridge three" tabindex="-1"></div>
+            <div class="phase20-status">Active</div>
+          </div>
+          <div class="phase20-string" data-index="1" data-target="40">
+            <div class="phase20-label">2:3</div><div class="grand-pendulum gp2"></div><div class="grand-weight g2"></div>
+            <div class="rail"></div><div class="string"></div><div class="node left"></div><div class="node right"></div>
+            <div class="bridge" data-position="35" role="slider" aria-label="Grandmaster 2:3 bridge" tabindex="-1"></div>
+            <div class="bridge" data-position="55" role="slider" aria-label="Grandmaster 2:3 bridge two" tabindex="-1"></div>
+            <div class="bridge" data-position="75" role="slider" aria-label="Grandmaster 2:3 bridge three" tabindex="-1"></div>
+            <div class="phase20-status">Waiting</div>
+          </div>
+          <div class="phase20-string" data-index="2" data-target="42.857">
+            <div class="phase20-label">3:4</div><div class="grand-weight g3"></div>
+            <div class="rail"></div><div class="string"></div><div class="node left"></div><div class="node right"></div>
+            <div class="bridge" data-position="35" role="slider" aria-label="Grandmaster 3:4 bridge" tabindex="-1"></div>
+            <div class="bridge" data-position="55" role="slider" aria-label="Grandmaster 3:4 bridge two" tabindex="-1"></div>
+            <div class="bridge" data-position="75" role="slider" aria-label="Grandmaster 3:4 bridge three" tabindex="-1"></div>
+            <div class="phase20-status">Waiting</div>
+          </div>
+          <div class="phase20-string" data-index="3" data-target="37.5">
+            <div class="phase20-label">3:5</div>
+            <div class="rail"></div><div class="string"></div><div class="node left"></div><div class="node right"></div>
+            <div class="bridge" data-position="35" role="slider" aria-label="Grandmaster 3:5 bridge" tabindex="-1"></div>
+            <div class="bridge" data-position="55" role="slider" aria-label="Grandmaster 3:5 bridge two" tabindex="-1"></div>
+            <div class="bridge" data-position="75" role="slider" aria-label="Grandmaster 3:5 bridge three" tabindex="-1"></div>
+            <div class="phase20-status">Waiting</div>
+          </div>
+          <div class="phase20-string" data-index="4" data-target="44.444">
+            <div class="phase20-label">4:5</div>
+            <div class="rail"></div><div class="string"></div><div class="node left"></div><div class="node right"></div>
+            <div class="bridge" data-position="35" role="slider" aria-label="Grandmaster 4:5 bridge" tabindex="-1"></div>
+            <div class="bridge" data-position="55" role="slider" aria-label="Grandmaster 4:5 bridge two" tabindex="-1"></div>
+            <div class="bridge" data-position="75" role="slider" aria-label="Grandmaster 4:5 bridge three" tabindex="-1"></div>
+            <div class="phase20-status">Waiting</div>
+          </div>
+        </div>
+        <div class="grandmaster-victory" id="grandmasterVictory">
+          <div class="victory-box">
+            <h2>Grandmaster Victory</h2>
+            <div>Complete Game Ending Unlocked</div>
+            <div id="grandmasterFinalScore"></div>
+            <button id="restartGame" type="button">Restart Game</button>
+          </div>
+        </div>
+      </section>
+      <div class="panel">
+        <div class="instructions">
+          <strong>Instructions:</strong> Complete <kbd>1:2</kbd>, <kbd>2:3</kbd>, <kbd>3:4</kbd>, <kbd>3:5</kbd>, and <kbd>4:5</kbd>.
+          Move only the first bridge and avoid the fastest obstacle patterns.
+        </div>
+        <div class="phase20-card" style="margin-top:12px">
+          <div><strong>Complete Game Ending</strong><br><small id="endingStatus">Locked</small></div>
+          <div id="endingLock">🔒</div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -1726,6 +1844,8 @@
         document.getElementById('phase17View').classList.toggle('hidden', button.dataset.view !== 'phase17');
         document.getElementById('phase18View').classList.toggle('hidden', button.dataset.view !== 'phase18');
         document.getElementById('phase19View').classList.toggle('hidden', button.dataset.view !== 'phase19');
+        document.getElementById('phase20View').classList.toggle('hidden', button.dataset.view !== 'phase20');
+        document.getElementById('phase20View').classList.toggle('hidden', button.dataset.view !== 'phase20');
         if (button.dataset.view === 'phase3') document.getElementById('phase3Bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase4') document.getElementById('phase4Bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase5') document.getElementById('phase5BridgeA').focus({ preventScroll: true });
@@ -1743,6 +1863,8 @@
         if (button.dataset.view === 'phase17') document.querySelector('.phase17-string.active .bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase18') document.querySelector('.phase18-string.active .bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase19') document.querySelector('.phase19-string.active .bridge').focus({ preventScroll: true });
+        if (button.dataset.view === 'phase20') document.querySelector('.phase20-string.active .bridge').focus({ preventScroll: true });
+        if (button.dataset.view === 'phase20') document.querySelector('.phase20-string.active .bridge').focus({ preventScroll: true });
       });
     });
 
@@ -3998,6 +4120,384 @@
       },1000);
       setActive();
     })();
+
+    (() => {
+      const scene = document.getElementById('phase20Scene');
+      const strings = [...document.querySelectorAll('.phase20-string')];
+      const timerEl = document.getElementById('phase20Timer');
+      const scoreEl = document.getElementById('phase20Score');
+      const comboEl = document.getElementById('phase20Combo');
+      const feedback = document.getElementById('phase20Feedback');
+      const victory = document.getElementById('grandmasterVictory');
+      const finalScore = document.getElementById('grandmasterFinalScore');
+      let activeIndex = 0;
+      let seconds = 55;
+      let score = 0;
+      let combo = 0;
+      let completed = false;
+      let dragging = null;
+      let collisionLock = false;
+      let countdown;
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+      function setBridge(item, bridge, value) {
+        value = clamp(value, 5, 95);
+        bridge.dataset.position = value;
+        bridge.style.left = value + '%';
+        bridge.setAttribute('aria-valuenow', Math.round(value));
+        bridge.setAttribute('aria-valuemin', '5');
+        bridge.setAttribute('aria-valuemax', '95');
+      }
+
+      function showFeedback(text, kind) {
+        feedback.textContent = text;
+        feedback.className = `phase20-feedback ${kind}`;
+        void feedback.offsetWidth;
+        feedback.classList.add('show');
+      }
+
+      function collidesWithObstacle(item) {
+        if (collisionLock || completed) return false;
+        const moving = [...item.querySelectorAll('.bridge')].filter(bridge => bridge === dragging || bridge === document.activeElement);
+        const obstacles = [...item.querySelectorAll('.grand-weight, .grand-pendulum')];
+        for (const bridge of moving.length ? moving : [...item.querySelectorAll('.bridge')]) {
+          const br = bridge.getBoundingClientRect();
+          for (const obstacle of obstacles) {
+            const or = obstacle.getBoundingClientRect();
+            if (br.left < or.right && br.right > or.left && br.top < or.bottom && br.bottom > or.top) {
+              collisionLock = true;
+              combo = 0;
+              comboEl.textContent = '0×';
+              showFeedback('Grandmaster Collision!', 'danger');
+              scene.classList.add('collision-flash');
+              setTimeout(() => {
+                collisionLock = false;
+                scene.classList.remove('collision-flash');
+              }, 320);
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function setActive() {
+        strings.forEach((item, index) => {
+          item.classList.toggle('active', index === activeIndex);
+          item.querySelectorAll('.bridge').forEach((bridge, bridgeIndex) => {
+            bridge.tabIndex = index === activeIndex ? 0 : -1;
+          });
+          if (index === activeIndex) item.querySelector('.phase20-status').textContent = 'Active';
+        });
+      }
+
+      function checkCurrent(item) {
+        if (completed || Number(item.dataset.index) !== activeIndex || collidesWithObstacle(item)) return;
+        const target = Number(item.dataset.target);
+        const primary = item.querySelector('.bridge');
+        const position = Number(primary.dataset.position);
+        if (Math.abs(position - target) > 0.5) return;
+
+        item.classList.remove('active');
+        item.classList.add('done');
+        item.querySelector('.phase20-status').textContent = 'Solved';
+        combo++;
+        comboEl.textContent = combo + '×';
+        score += 1200 + combo * combo * 320;
+        seconds += 15;
+        timerEl.textContent = seconds;
+        scoreEl.textContent = score;
+        showFeedback(`${item.querySelector('.phase20-label').textContent} · Combo ${combo}× · +15s`, 'correct');
+        activeIndex++;
+        if (activeIndex >= strings.length) {
+          completed = true;
+          clearInterval(countdown);
+          finalScore.textContent = `Final Score: ${score}`;
+          victory.classList.add('show');
+          document.getElementById('endingStatus').textContent = 'Unlocked';
+          document.getElementById('endingLock').textContent = '🔓';
+        } else {
+          setActive();
+          strings[activeIndex].querySelector('.bridge').focus({ preventScroll: true });
+        }
+      }
+
+      strings.forEach(item => {
+        item.querySelectorAll('.bridge').forEach((bridge, bridgeIndex) => {
+          setBridge(item, bridge, Number(bridge.dataset.position));
+          bridge.addEventListener('pointerdown', event => {
+            if (completed || Number(item.dataset.index) !== activeIndex) return;
+            event.preventDefault();
+            dragging = bridge;
+            scene.classList.add('dragging');
+            bridge.setPointerCapture(event.pointerId);
+          });
+          bridge.addEventListener('pointermove', event => {
+            if (dragging !== bridge) return;
+            const rect = item.getBoundingClientRect();
+            setBridge(item, bridge, (event.clientX - rect.left) / rect.width * 100);
+            collidesWithObstacle(item);
+          });
+          bridge.addEventListener('pointerup', event => {
+            if (dragging !== bridge) return;
+            dragging = null;
+            scene.classList.remove('dragging');
+            if (bridge.hasPointerCapture(event.pointerId)) bridge.releasePointerCapture(event.pointerId);
+            checkCurrent(item);
+          });
+          bridge.addEventListener('keydown', event => {
+            if (completed || Number(item.dataset.index) !== activeIndex) return;
+            if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+            event.preventDefault();
+            setBridge(item, bridge, Number(bridge.dataset.position) + (event.key === 'ArrowRight' ? 1 : -1));
+            collidesWithObstacle(item);
+            if (bridgeIndex === 0) checkCurrent(item);
+          });
+        });
+      });
+
+      document.getElementById('restartGame').addEventListener('click', () => location.reload());
+      countdown = setInterval(() => {
+        if (completed || document.getElementById('phase20View').classList.contains('hidden')) return;
+        seconds--;
+        timerEl.textContent = seconds;
+        if (seconds <= 0) {
+          clearInterval(countdown);
+          timerEl.textContent = '0';
+          completed = true;
+          showFeedback('Grandmaster Time Expired', 'danger');
+        }
+      }, 1000);
+      setActive();
+    })();
+
+    /*
+    (() => {
+      const scene=document.getElementById('phase20Scene');
+      const strings=[...document.querySelectorAll('.phase20-string')];
+      const timerEl=document.getElementById('phase20Timer');
+      const scoreEl=document.getElementById('phase20Score');
+      const comboEl=document.getElementById('phase20Combo');
+      const feedback=document.getElementById('phase20Feedback');
+      const victory=document.getElementById('grandmasterVictory');
+      const finalScore=document.getElementById('grandmasterFinalScore');
+      let activeIndex=0,seconds=55,score=0,combo=0,completed=false,dragging=null,cooldown=false;
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
+      function setBridge(item,value){
+        const bridge=item.querySelector('.bridge');
+        value=clamp(value,5,95);
+        bridge.dataset.position=value;
+        bridge.style.left=value+'%';
+        bridge.setAttribute('aria-valuenow',Math.round(value));
+      }
+      function showFeedback(text,kind){
+        feedback.textContent=text;
+        feedback.className=`phase20-feedback ${kind}`;
+        void feedback.offsetWidth;
+        feedback.classList.add('show');
+      }
+      function collisionDetected(item){
+        if(completed || cooldown)return false;
+        const br=item.querySelector('.bridge').getBoundingClientRect();
+        for(const weight of item.querySelectorAll('.grand-weight')){
+          const wr=weight.getBoundingClientRect();
+          if(Math.abs((br.left+br.width/2)-(wr.left+wr.width/2))<22 &&
+             br.top<wr.bottom && br.bottom>wr.top){
+            cooldown=true;combo=0;comboEl.textContent='0×';
+            showFeedback('Grandmaster Collision!','danger');
+            setTimeout(()=>cooldown=false,260);
+            return true;
+          }
+        }
+        return false;
+      }
+      function setActive(){
+        strings.forEach((item,index)=>{
+          item.classList.toggle('active',index===activeIndex);
+          item.querySelectorAll('.bridge').forEach((bridge,bindex)=>bridge.tabIndex=index===activeIndex&&bindex===0?0:-1);
+          if(index===activeIndex)item.querySelector('.phase20-status').textContent='Active';
+        });
+      }
+      function checkCurrent(item){
+        if(completed || Number(item.dataset.index)!==activeIndex || collisionDetected(item))return;
+        const target=Number(item.dataset.target);
+        const position=Number(item.querySelector('.bridge').dataset.position);
+        if(Math.abs(position-target)>0.5)return;
+        item.classList.remove('active');item.classList.add('done');
+        item.querySelector('.phase20-status').textContent='Solved';
+        combo++;comboEl.textContent=combo+'×';
+        score+=1200+combo*combo*320;
+        seconds+=15;timerEl.textContent=seconds;
+        scoreEl.textContent=score;
+        showFeedback(`${item.querySelector('.phase20-label').textContent} · Combo ${combo}× +15s`,'correct');
+        activeIndex++;
+        if(activeIndex>=strings.length){
+          completed=true;clearInterval(countdown);
+          finalScore.textContent=`Final Score: ${score}`;
+          victory.classList.add('show');
+          document.getElementById('endingStatus').textContent='Unlocked';
+          document.getElementById('endingLock').textContent='🔓';
+        }else{
+          setActive();
+          strings[activeIndex].querySelector('.bridge').focus();
+        }
+      }
+
+      strings.forEach(item=>{
+        const bridges=[...item.querySelectorAll('.bridge')];
+        bridges.forEach((bridge,index)=>{
+          bridge.style.left=bridge.dataset.position+'%';
+          bridge.addEventListener('pointerdown',(event)=>{
+            if(completed || Number(item.dataset.index)!==activeIndex || index!==0)return;
+            event.stopPropagation();dragging=item;
+            scene.classList.add('dragging');
+            bridge.setPointerCapture(event.pointerId);
+          });
+          bridge.addEventListener('pointermove',(event)=>{
+            if(dragging!==item || index!==0)return;
+            const rect=item.getBoundingClientRect();
+            setBridge(item,(event.clientX-rect.left)/rect.width*100);
+            collisionDetected(item);
+          });
+          bridge.addEventListener('pointerup',(event)=>{
+            if(dragging!==item || index!==0)return;
+            dragging=null;scene.classList.remove('dragging');
+            if(bridge.hasPointerCapture(event.pointerId))bridge.releasePointerCapture(event.pointerId);
+            checkCurrent(item);
+          });
+        });
+      });
+      window.addEventListener('keydown',(event)=>{
+        if(document.getElementById('phase20View').classList.contains('hidden') || completed)return;
+        if(event.key!=='ArrowLeft' && event.key!=='ArrowRight')return;
+        event.preventDefault();
+        const item=strings[activeIndex],bridge=item.querySelector('.bridge');
+        setBridge(item,Number(bridge.dataset.position)+(event.key==='ArrowRight'?1:-1));
+        collisionDetected(item);checkCurrent(item);
+      });
+      document.getElementById('restartGame').addEventListener('click',()=>location.reload());
+      const countdown=setInterval(()=>{
+        if(completed || document.getElementById('phase20View').classList.contains('hidden'))return;
+        seconds--;timerEl.textContent=seconds;
+        if(seconds<=0){clearInterval(countdown);timerEl.textContent='0';}
+      },1000);
+      setActive();
+    })();
+
+    (() => {
+      const scene=document.getElementById('phase20Scene');
+      const strings=[...document.querySelectorAll('.phase20-string')];
+      const timerEl=document.getElementById('phase20Timer');
+      const scoreEl=document.getElementById('phase20Score');
+      const comboEl=document.getElementById('phase20Combo');
+      const feedback=document.getElementById('phase20Feedback');
+      const victory=document.getElementById('grandmasterVictory');
+      const finalScore=document.getElementById('grandmasterFinalScore');
+      let activeIndex=0,seconds=55,score=0,combo=0,completed=false,dragging=null,cooldown=false;
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
+      function setBridge(item,value){
+        const bridge=item.querySelector('.bridge');
+        value=clamp(value,5,95);
+        bridge.dataset.position=value;
+        bridge.style.left=value+'%';
+        bridge.setAttribute('aria-valuenow',Math.round(value));
+      }
+      function showFeedback(text,kind){
+        feedback.textContent=text;
+        feedback.className=`phase20-feedback ${kind}`;
+        void feedback.offsetWidth;
+        feedback.classList.add('show');
+      }
+      function collisionDetected(item){
+        if(completed || cooldown)return false;
+        const br=item.querySelector('.bridge').getBoundingClientRect();
+        for(const weight of item.querySelectorAll('.grand-weight')){
+          const wr=weight.getBoundingClientRect();
+          if(Math.abs((br.left+br.width/2)-(wr.left+wr.width/2))<22 &&
+             br.top<wr.bottom && br.bottom>wr.top){
+            cooldown=true;combo=0;comboEl.textContent='0×';
+            showFeedback('Grandmaster Collision!','danger');
+            setTimeout(()=>cooldown=false,260);
+            return true;
+          }
+        }
+        return false;
+      }
+      function setActive(){
+        strings.forEach((item,index)=>{
+          item.classList.toggle('active',index===activeIndex);
+          item.querySelectorAll('.bridge').forEach((bridge,bindex)=>bridge.tabIndex=index===activeIndex&&bindex===0?0:-1);
+          if(index===activeIndex)item.querySelector('.phase20-status').textContent='Active';
+        });
+      }
+      function checkCurrent(item){
+        if(completed || Number(item.dataset.index)!==activeIndex || collisionDetected(item))return;
+        const target=Number(item.dataset.target);
+        const position=Number(item.querySelector('.bridge').dataset.position);
+        if(Math.abs(position-target)>0.5)return;
+        item.classList.remove('active');item.classList.add('done');
+        item.querySelector('.phase20-status').textContent='Solved';
+        combo++;comboEl.textContent=combo+'×';
+        score+=1200+combo*combo*320;
+        seconds+=15;timerEl.textContent=seconds;
+        scoreEl.textContent=score;
+        showFeedback(`${item.querySelector('.phase20-label').textContent} · Combo ${combo}× +15s`,'correct');
+        activeIndex++;
+        if(activeIndex>=strings.length){
+          completed=true;clearInterval(countdown);
+          finalScore.textContent=`Final Score: ${score}`;
+          victory.classList.add('show');
+          document.getElementById('endingStatus').textContent='Unlocked';
+          document.getElementById('endingLock').textContent='🔓';
+        }else{
+          setActive();
+          strings[activeIndex].querySelector('.bridge').focus();
+        }
+      }
+
+      strings.forEach(item=>{
+        const bridges=[...item.querySelectorAll('.bridge')];
+        bridges.forEach((bridge,index)=>{
+          bridge.style.left=bridge.dataset.position+'%';
+          bridge.addEventListener('pointerdown',(event)=>{
+            if(completed || Number(item.dataset.index)!==activeIndex || index!==0)return;
+            event.stopPropagation();dragging=item;
+            scene.classList.add('dragging');
+            bridge.setPointerCapture(event.pointerId);
+          });
+          bridge.addEventListener('pointermove',(event)=>{
+            if(dragging!==item || index!==0)return;
+            const rect=item.getBoundingClientRect();
+            setBridge(item,(event.clientX-rect.left)/rect.width*100);
+            collisionDetected(item);
+          });
+          bridge.addEventListener('pointerup',(event)=>{
+            if(dragging!==item || index!==0)return;
+            dragging=null;scene.classList.remove('dragging');
+            if(bridge.hasPointerCapture(event.pointerId))bridge.releasePointerCapture(event.pointerId);
+            checkCurrent(item);
+          });
+        });
+      });
+      window.addEventListener('keydown',(event)=>{
+        if(document.getElementById('phase20View').classList.contains('hidden') || completed)return;
+        if(event.key!=='ArrowLeft' && event.key!=='ArrowRight')return;
+        event.preventDefault();
+        const item=strings[activeIndex],bridge=item.querySelector('.bridge');
+        setBridge(item,Number(bridge.dataset.position)+(event.key==='ArrowRight'?1:-1));
+        collisionDetected(item);checkCurrent(item);
+      });
+      document.getElementById('restartGame').addEventListener('click',()=>location.reload());
+      const countdown=setInterval(()=>{
+        if(completed || document.getElementById('phase20View').classList.contains('hidden'))return;
+        seconds--;timerEl.textContent=seconds;
+        if(seconds<=0){clearInterval(countdown);timerEl.textContent='0';}
+      },1000);
+      setActive();
+    })();
+    */
   </script>
 </body>
 </html>
