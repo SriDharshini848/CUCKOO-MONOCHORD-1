@@ -276,6 +276,36 @@
     .phase10-success-box { text-align:center; color:#fff1c8; background:#553827; border:4px double #d7ad5d; padding:28px 48px; box-shadow:0 12px 40px #000; }
     .phase10-success-box h2 { margin:0 0 8px; font-size:38px; color:#f2cf72; }
     .phase10-success-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
+    .phase12-card { margin-top:12px; background:rgba(36,25,19,.92); border:1px solid #756044; border-radius:5px; padding:13px 18px; color:#e9ddbd; display:flex; justify-content:space-between; }
+    .phase12-card.locked { opacity:.65; } .phase12-card.unlocked { border-color:#d8ad58; }
+    .phase11 .target span { color:#7d8aa5; }
+    .phase11 .monochord { top:62%; }
+    .phase11 .bridge { transition:left 55ms ease-out; }
+    .phase11.dragging .bridge { transition:left 16ms linear; }
+    .phase11 .string.vibrating { animation:vibrate11 .035s linear infinite alternate; filter:drop-shadow(0 0 10px #fff2a6); }
+    @keyframes vibrate11 { from { transform:translateY(-7px) scaleY(.5); } to { transform:translateY(7px) scaleY(1.9); } }
+    .master-pendulum { position:absolute; z-index:9; left:50%; top:-105px; width:3px; height:138px; background:#59402f; transform-origin:50% 0; animation:masterSwing 2s ease-in-out infinite alternate; pointer-events:none; }
+    .master-pendulum::after { content:""; position:absolute; left:-18px; bottom:-28px; width:39px; height:39px; border-radius:50%; background:linear-gradient(90deg,#68432e,#d2b078,#573828); border:3px solid #39251b; box-shadow:0 6px 9px #0008; }
+    @keyframes masterSwing { from { transform:rotate(-32deg); } to { transform:rotate(32deg); } }
+    .phase11-weight { position:absolute; z-index:8; top:-85px; width:2px; height:115px; background:#6b4a34; transform-origin:50% 0; pointer-events:none; }
+    .phase11-weight::after { content:""; position:absolute; left:-13px; bottom:-22px; width:28px; height:28px; border-radius:50%; background:#c49a61; border:3px solid #39251b; }
+    .phase11-weight.a { left:28%; animation:pendulum11a 1.7s ease-in-out infinite alternate-reverse; }
+    .phase11-weight.b { left:72%; animation:pendulum11b 2.2s ease-in-out infinite alternate; }
+    @keyframes pendulum11a { from { transform:rotate(-25deg); } to { transform:rotate(25deg); } }
+    @keyframes pendulum11b { from { transform:rotate(-30deg); } to { transform:rotate(20deg); } }
+    .rhythm-meter { position:absolute; z-index:12; left:50%; top:20%; transform:translateX(-50%); width:220px; height:10px; border:1px solid #59412f; background:#34251d; overflow:hidden; }
+    .rhythm-window { position:absolute; width:18%; height:100%; left:41%; background:#91db93; box-shadow:0 0 8px #91db93; }
+    .rhythm-marker { position:absolute; width:4px; height:16px; top:-3px; left:50%; background:#f2cf72; animation:rhythmMarker 2s ease-in-out infinite alternate; }
+    @keyframes rhythmMarker { from { left:2%; } to { left:96%; } }
+    .phase11-feedback { position:absolute; z-index:12; left:50%; top:27%; transform:translate(-50%,-50%); font-size:24px; font-weight:bold; text-shadow:0 3px 3px #000; opacity:0; pointer-events:none; }
+    .phase11-feedback.correct { color:#91db93; } .phase11-feedback.danger { color:#ff806f; }
+    .phase11-feedback.show { animation:phase11Feedback .7s ease-out; }
+    @keyframes phase11Feedback { 0% { opacity:0; transform:translate(-50%,-50%) scale(.7); } 25% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 100% { opacity:0; transform:translate(-50%,-75%) scale(1); } }
+    .phase11-success { position:absolute; z-index:20; inset:0; display:none; place-items:center; background:rgba(28,20,15,.88); backdrop-filter:blur(3px); }
+    .phase11-success.show { display:grid; }
+    .phase11-success-box { text-align:center; color:#fff1c8; background:#553827; border:4px double #d7ad5d; padding:28px 48px; box-shadow:0 12px 40px #000; }
+    .phase11-success-box h2 { margin:0 0 8px; font-size:38px; color:#f2cf72; }
+    .phase11-success-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
     .complete {
       position:absolute; z-index:20; inset:0; display:none; place-items:center;
       background:rgba(28,20,15,.82); backdrop-filter:blur(3px);
@@ -307,6 +337,7 @@
       <button type="button" data-view="phase9" disabled>Level 3 · Phase 9</button>
       <button type="button" data-view="phase10" disabled>Phase 10</button>
       <button type="button" data-view="phase11" disabled>Phase 11</button>
+      <button type="button" data-view="phase12" disabled>Phase 12</button>
     </nav>
     <div class="phase-view" id="phase1View">
     <header>
@@ -757,6 +788,55 @@
         </div>
       </div>
     </div>
+    <div class="phase-view hidden" id="phase11View">
+      <header>
+        <div>
+          <h1>Level 3 · Phase 11</h1>
+          <div class="subtitle">Pendulum Timing</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Time</small><strong id="phase11Timer">45</strong></div>
+          <div class="stat"><small>Score</small><strong id="phase11Score">0</strong></div>
+          <div class="combo"><small>Combo</small><strong id="phase11Combo">0×</strong></div>
+        </div>
+      </header>
+      <section class="scene phase11" id="phase11Scene" aria-label="Pendulum timing challenge">
+        <div class="gear"></div><div class="window"><div class="moon"></div></div>
+        <div class="target">Timed ratios <span>2:5 · 3:4</span></div>
+        <div class="rhythm-meter" title="Move bridges while marker is in the green window"><div class="rhythm-window"></div><div class="rhythm-marker" id="rhythmMarker"></div></div>
+        <div class="table"></div>
+        <div class="phase11-feedback" id="phase11Feedback"></div>
+        <div class="monochord" id="phase11Monochord">
+          <div class="master-pendulum" id="masterPendulum"></div>
+          <div class="phase11-weight a" data-weight="a"></div>
+          <div class="phase11-weight b" data-weight="b"></div>
+          <div class="rail"></div>
+          <div class="string" id="phase11String"></div>
+          <div class="node left"></div><div class="node right"></div>
+          <div class="bridge" id="phase11BridgeA" data-bridge="a" role="slider" aria-label="2:5 timed bridge" aria-valuemin="5" aria-valuemax="95" aria-valuenow="35" tabindex="0"></div>
+          <div class="bridge" id="phase11BridgeB" data-bridge="b" role="slider" aria-label="3:4 timed bridge" aria-valuemin="5" aria-valuemax="95" aria-valuenow="65" tabindex="-1"></div>
+          <div class="ratio-line" id="phase11Ratio">Stage 1 · Sections 35 : 30 : 35</div>
+        </div>
+        <div class="phase11-success" id="phase11Success">
+          <div class="phase11-success-box">
+            <h2>Pendulum Timing Completed</h2>
+            <div>2:5 and 3:4 achieved in rhythm</div>
+            <div id="phase11FinalScore"></div>
+            <button id="phase12Button" type="button">Enter Phase 12 →</button>
+          </div>
+        </div>
+      </section>
+      <div class="panel">
+        <div class="instructions">
+          <strong>Instructions:</strong> Move bridges with the pendulum rhythm. Stage 1 target <kbd>28.6%</kbd>; Stage 2 target <kbd>30% / 72.9%</kbd>.
+          Green rhythm moves score more; weight collisions reset combo.
+        </div>
+        <div class="phase12-card locked" id="phase12Card">
+          <div><strong>Phase 12</strong><br><small id="phase12Status">Locked</small></div>
+          <div id="phase12Lock">🔒</div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -877,6 +957,10 @@
         if (button.dataset.view === 'phase7') {
           // Phase 7 is available after unlock.
         }
+        if (button.dataset.view === 'phase12') {
+          alert('Phase 12 unlocked!');
+          return;
+        }
         document.querySelectorAll('.phase-nav button').forEach((item) => item.classList.remove('active'));
         button.classList.add('active');
         document.getElementById('phase1View').classList.toggle('hidden', button.dataset.view !== 'phase1');
@@ -888,6 +972,7 @@
         document.getElementById('phase8View').classList.toggle('hidden', button.dataset.view !== 'phase8');
         document.getElementById('phase9View').classList.toggle('hidden', button.dataset.view !== 'phase9');
         document.getElementById('phase10View').classList.toggle('hidden', button.dataset.view !== 'phase10');
+        document.getElementById('phase11View').classList.toggle('hidden', button.dataset.view !== 'phase11');
         if (button.dataset.view === 'phase3') document.getElementById('phase3Bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase4') document.getElementById('phase4Bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase5') document.getElementById('phase5BridgeA').focus({ preventScroll: true });
@@ -896,6 +981,7 @@
         if (button.dataset.view === 'phase8') document.querySelector('.phase8-challenge[data-index="0"] .bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase9') document.getElementById('phase9Bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase10') document.getElementById('phase10BridgeA').focus({ preventScroll: true });
+        if (button.dataset.view === 'phase11') document.getElementById('phase11BridgeA').focus({ preventScroll: true });
       });
     });
 
@@ -1975,6 +2061,171 @@
 
       setBridge('a', 30);
       setBridge('b', 70);
+    })();
+
+    (() => {
+      const monochord = document.getElementById('phase11Monochord');
+      const scene = document.getElementById('phase11Scene');
+      const bridgeA = document.getElementById('phase11BridgeA');
+      const bridgeB = document.getElementById('phase11BridgeB');
+      const string = document.getElementById('phase11String');
+      const ratio = document.getElementById('phase11Ratio');
+      const timerEl = document.getElementById('phase11Timer');
+      const scoreEl = document.getElementById('phase11Score');
+      const comboEl = document.getElementById('phase11Combo');
+      const marker = document.getElementById('rhythmMarker');
+      const feedback = document.getElementById('phase11Feedback');
+      const success = document.getElementById('phase11Success');
+      const finalScore = document.getElementById('phase11FinalScore');
+      const weights = [...document.querySelectorAll('.phase11-weight')];
+
+      let positions = { a: 35, b: 65 };
+      let active = 'a';
+      let dragging = null;
+      let stage = 1;
+      let seconds = 45;
+      let score = 0;
+      let combo = 0;
+      let completed = false;
+      let collisionCooldown = false;
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+      function setBridge(name, value) {
+        const min = name === 'a' ? 5 : positions.a + 5;
+        const max = name === 'a' ? positions.b - 5 : 95;
+        positions[name] = clamp(value, min, max);
+        const bridge = name === 'a' ? bridgeA : bridgeB;
+        bridge.style.left = positions[name] + '%';
+        bridge.setAttribute('aria-valuenow', Math.round(positions[name]));
+        if (stage === 1) ratio.textContent = `Stage 1 · Bridge A ${positions.a.toFixed(1)}%`;
+        else ratio.textContent = `Stage 2 · Sections ${positions.a.toFixed(1)} : ${(positions.b-positions.a).toFixed(1)} : ${(100-positions.b).toFixed(1)} `;
+      }
+      function setFromPointer(name, clientX) {
+        const rect = monochord.getBoundingClientRect();
+        setBridge(name, (clientX - rect.left) / rect.width * 100);
+      }
+      function rhythmGood() {
+        const rect = marker.parentElement.getBoundingClientRect();
+        const mr = marker.getBoundingClientRect();
+        const center = mr.left + mr.width/2;
+        return center >= rect.left + rect.width*.41 && center <= rect.left + rect.width*.59;
+      }
+      function showFeedback(text, kind) {
+        feedback.textContent = text;
+        feedback.className = `phase11-feedback ${kind}`;
+        void feedback.offsetWidth;
+        feedback.classList.add('show');
+      }
+      function collisionDetected() {
+        if (completed || collisionCooldown) return false;
+        const bridges = [bridgeA, bridgeB];
+        for (const bridge of bridges) {
+          const b = bridge.getBoundingClientRect();
+          for (const weight of weights) {
+            const w = weight.getBoundingClientRect();
+            if (Math.abs((b.left+b.width/2)-(w.left+w.width/2)) < 31 &&
+                b.top < w.bottom && b.bottom > w.top) {
+              collisionCooldown = true;
+              combo = 0;
+              comboEl.textContent = '0×';
+              showFeedback('Weight Collision!', 'danger');
+              setTimeout(() => collisionCooldown = false, 500);
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+      function reward(extra) {
+        combo += 1;
+        comboEl.textContent = combo + '×';
+        score += (rhythmGood() ? 220 : 120) + combo * 80 + extra;
+        scoreEl.textContent = score;
+        seconds += rhythmGood() ? 7 : 4;
+        timerEl.textContent = seconds;
+      }
+      function checkRatios() {
+        if (completed || collisionDetected()) return;
+        if (stage === 1 && Math.abs(positions.a - 28.571) < .45) {
+          reward(100);
+          showFeedback(rhythmGood() ? 'Rhythm 2:5!' : '2:5!', 'correct');
+          stage = 2;
+          setBridge('b', 65);
+          bridgeB.tabIndex = 0;
+          bridgeA.tabIndex = -1;
+          active = 'b';
+          bridgeB.focus();
+          ratio.textContent = 'Stage 2 · Set 30% / 72.9%';
+          return;
+        }
+        if (stage === 2 && Math.abs(positions.a - 30) < .35 && Math.abs(positions.b - 72.857) < .45) {
+          reward(150);
+          showFeedback('Timed 3:4!', 'correct');
+          completed = true;
+          clearInterval(countdown);
+          string.classList.add('vibrating');
+          success.classList.add('show');
+          finalScore.textContent = `Score ${score}`;
+          document.getElementById('phase12Card').classList.remove('locked');
+          document.getElementById('phase12Card').classList.add('unlocked');
+          document.getElementById('phase12Status').textContent = 'Unlocked';
+          document.getElementById('phase12Lock').textContent = '🔓';
+          document.querySelector('.phase-nav [data-view="phase12"]').disabled = false;
+        }
+      }
+
+      [bridgeA, bridgeB].forEach((bridge) => {
+        bridge.addEventListener('pointerdown', (event) => {
+          if (completed) return;
+          event.stopPropagation();
+          active = bridge.dataset.bridge;
+          dragging = active;
+          scene.classList.add('dragging');
+          monochord.setPointerCapture(event.pointerId);
+        });
+        bridge.addEventListener('focus', () => active = bridge.dataset.bridge);
+      });
+      monochord.addEventListener('pointermove', (event) => {
+        if (dragging) {
+          setFromPointer(dragging, event.clientX);
+          collisionDetected();
+        }
+      });
+      monochord.addEventListener('pointerup', (event) => {
+        if (!dragging) return;
+        dragging = null;
+        scene.classList.remove('dragging');
+        if (monochord.hasPointerCapture(event.pointerId)) monochord.releasePointerCapture(event.pointerId);
+        checkRatios();
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if (document.getElementById('phase11View').classList.contains('hidden') || completed) return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        setBridge(active, positions[active] + (event.key === 'ArrowRight' ? 1 : -1));
+        collisionDetected();
+        checkRatios();
+      });
+
+      document.getElementById('phase12Button').addEventListener('click', () => {
+        document.querySelector('.phase-nav [data-view="phase12"]').disabled = false;
+        document.querySelector('.phase-nav [data-view="phase12"]').click();
+      });
+
+      const countdown = setInterval(() => {
+        if (completed || document.getElementById('phase11View').classList.contains('hidden')) return;
+        seconds -= 1;
+        timerEl.textContent = seconds;
+        if (seconds <= 0) {
+          clearInterval(countdown);
+          timerEl.textContent = '0';
+          ratio.textContent = 'Time expired';
+        }
+      }, 1000);
+
+      setBridge('a', 35);
+      setBridge('b', 65);
     })();
   </script>
 </body>
