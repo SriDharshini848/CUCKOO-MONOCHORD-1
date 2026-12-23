@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monochord — Level 1</title>
+  <style>
+    :root {
+      --ink: #2b2119;
+      --cream: #f2dfb7;
+      --gold: #d5a84a;
+      --wood: #70462f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: #151515;
+      overflow-x: hidden;
+    }
+    .game {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255,235,176,.18), transparent 32%),
+        linear-gradient(rgba(52,38,28,.18), rgba(52,38,28,.18)),
+        repeating-linear-gradient(90deg, #5a3928 0 58px, #65402d 59px 61px, #4d3024 62px 64px);
+      position: relative;
+      padding: 22px clamp(18px, 5vw, 72px) 36px;
+    }
+    .game::before {
+      content:"";
+      position:absolute; inset:0 0 auto;
+      height:18%; background:
+        linear-gradient(145deg, transparent 49%, rgba(25,19,16,.7) 50%) 0 0/50% 100%,
+        linear-gradient(215deg, transparent 49%, rgba(25,19,16,.7) 50%) 100% 0/50% 100%;
+      opacity:.55; pointer-events:none;
+    }
+    header { position:relative; display:flex; align-items:center; justify-content:space-between; gap:20px; color:#fff4d7; }
+    h1 { margin:0; font-size:clamp(25px,4vw,46px); letter-spacing:.04em; text-shadow:0 3px #24170f; }
+    .subtitle { font-style:italic; color:#dec990; margin-top:4px; }
+    .stats { display:flex; gap:10px; }
+    .stat {
+      min-width:92px; text-align:center; background:rgba(30,21,16,.88);
+      border:1px solid #af8848; border-radius:8px; padding:8px 12px;
+      box-shadow:0 4px 12px rgba(0,0,0,.25);
+    }
+    .stat small { display:block; color:#d9bd84; text-transform:uppercase; letter-spacing:.16em; font-size:10px; }
+    .stat strong { font-size:24px; }
+    .scene {
+      position:relative; margin:25px auto 18px; height:min(510px,58vh); min-height:390px;
+      max-width:1180px; border:10px solid #39281f; border-radius:10px;
+      background:
+        linear-gradient(90deg, rgba(68,44,30,.1), rgba(255,255,255,.04), rgba(68,44,30,.12)),
+        linear-gradient(#b3a98a 0 64%, #796247 64%);
+      box-shadow:0 18px 35px rgba(0,0,0,.55), inset 0 0 0 3px #806044;
+      overflow:hidden;
+    }
+    .scene::before {
+      content:""; position:absolute; inset:0;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 119px, rgba(54,43,31,.22) 120px 123px),
+        linear-gradient(transparent 62%, rgba(0,0,0,.12) 63%);
+      pointer-events:none;
+    }
+    .window {
+      position:absolute; width:112px; height:145px; right:7%; top:7%;
+      background:#6b8790; border:10px solid #443125;
+      box-shadow:0 0 0 3px #9a7a53, inset 0 0 20px #26393e;
+    }
+    .window::before,.window::after { content:""; position:absolute; background:#443125; }
+    .window::before { width:8px; height:100%; left:42px; }
+    .window::after { height:8px; width:100%; top:63px; }
+    .moon { position:absolute; width:28px; height:28px; border-radius:50%; background:#ead8a5; right:11px; top:10px; box-shadow:0 0 18px #ead8a5; }
+    .gear { position:absolute; left:-18px; top:-18px; width:72px; height:72px; border:8px dotted #4d392b; border-radius:50%; opacity:.8; }
+    .table {
+      position:absolute; left:8%; right:8%; bottom:14%; height:74px;
+      background:linear-gradient(#836045,#5a3d2b); border:5px solid #3c2920;
+      box-shadow:0 16px 18px rgba(0,0,0,.35);
+    }
+    .table::before { content:""; position:absolute; inset:9px 0 auto; height:6px; background:#a27d50; }
+    .monochord {
+      position:absolute; left:16%; right:16%; top:57%; height:80px;
+      transform:translateY(-50%); cursor:crosshair; touch-action:none;
+    }
+    .rail {
+      position:absolute; left:-6%; right:-6%; top:30px; height:18px;
+      background:linear-gradient(#a77c50,#614027); border:3px solid #38251d;
+      box-shadow:0 7px 8px rgba(0,0,0,.28);
+    }
+    .string {
+      position:absolute; left:0; right:0; top:29px; height:3px;
+      background:#d7c28a; box-shadow:0 1px 0 #fff1bf, 0 2px 3px #000;
+      transform-origin:center; transition:filter .15s;
+    }
+    .string.vibrating { animation:vibrate .08s linear infinite alternate; filter:drop-shadow(0 0 3px #fff2a6); }
+    @keyframes vibrate { from { transform:translateY(-2px); } to { transform:translateY(2px); } }
+    .node { position:absolute; top:9px; width:18px; height:61px; background:#30231d; border:3px solid #b58d58; z-index:3; }
+    .node.left { left:-9px; } .node.right { right:-9px; }
+    .bridge {
+      position:absolute; z-index:5; top:-2px; width:17px; height:91px;
+      background:linear-gradient(90deg,#35271f,#8e653f,#35271f);
+      border:2px solid #241812; border-radius:3px 3px 1px 1px;
+      transform:translateX(-50%); box-shadow:3px 5px 5px rgba(0,0,0,.35);
+      cursor:ew-resize;
+    }
+    .bridge::after { content:""; position:absolute; left:-7px; right:-7px; bottom:-8px; height:10px; background:#211812; }
+    .ratio-line { position:absolute; left:0; right:0; bottom:-25px; text-align:center; color:#eee1bd; font-weight:bold; text-shadow:0 2px 2px #000; }
+    .target { position:absolute; left:50%; transform:translateX(-50%); top:9%; background:#e6d0a1; border:3px solid #59412f; padding:8px 18px; border-radius:3px; box-shadow:0 5px 12px rgba(0,0,0,.25); font-size:20px; }
+    .target span { color:#9a542d; font-weight:bold; }
+    .panel { max-width:1180px; margin:auto; display:grid; grid-template-columns:1.3fr .7fr; gap:14px; color:#e9ddbd; }
+    .instructions { background:rgba(36,25,19,.92); border-left:4px solid #c99d50; padding:13px 18px; border-radius:5px; line-height:1.45; }
+    .instructions kbd { background:#d8c49a; color:#2d241d; border-radius:3px; padding:1px 6px; box-shadow:0 2px #765a3d; }
+    .phase-card { background:rgba(36,25,19,.92); border:1px solid #756044; border-radius:5px; padding:13px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .phase-card.locked { opacity:.7; }
+    .lock { font-size:24px; }
+    .complete {
+      position:absolute; z-index:20; inset:0; display:none; place-items:center;
+      background:rgba(28,20,15,.82); backdrop-filter:blur(3px);
+    }
+    .complete.show { display:grid; }
+    .complete-box { text-align:center; color:#fff1c8; background:#553827; border:4px double #d7ad5d; padding:28px 48px; box-shadow:0 12px 40px #000; }
+    .complete-box h2 { margin:0 0 8px; font-size:38px; color:#f2cf72; }
+    .complete-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
+    @media (max-width:700px) {
+      .game { padding:14px 10px 25px; }
+      header { align-items:flex-start; } .stats { gap:5px; } .stat { min-width:68px; padding:6px; }
+      .scene { height:430px; margin-top:18px; }
+      .monochord { left:13%; right:13%; }
+      .target { top:13%; } .panel { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header>
+      <div>
+        <h1>Level 1 · Phase 1</h1>
+        <div class="subtitle">Introduction to the Monochord</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Time</small><strong id="timer">60</strong></div>
+        <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+      </div>
+    </header>
+
+    <section class="scene" id="scene" aria-label="Clockmaker attic monochord puzzle">
+      <div class="gear"></div>
+      <div class="window"><div class="moon"></div></div>
+      <div class="target">String Ratio <span>1 : 2</span></div>
+      <div class="table"></div>
+      <div class="monochord" id="monochord">
+        <div class="rail"></div>
+        <div class="string" id="string"></div>
+        <div class="node left"></div>
+        <div class="node right"></div>
+        <div class="bridge" id="bridge" role="slider" aria-label="Movable bridge" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" tabindex="0"></div>
+        <div class="ratio-line" id="ratioLine">Move the bridge</div>
+      </div>
+      <div class="complete" id="complete">
+        <div class="complete-box">
+          <h2>Phase Completed</h2>
+          <div>Phase 2 is now unlocked</div>
+          <button id="phase2">Enter Phase 2 →</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="panel">
+      <div class="instructions">
+        <strong>Instructions:</strong> Move the bridge toward a 1:2 division of the string.
+        Use <kbd>←</kbd> and <kbd>→</kbd>, or drag the bridge with your mouse.
+      </div>
+      <div class="phase-card" id="phaseCard">
+        <div><strong>Phase 2</strong><br><small id="phaseStatus">Locked</small></div>
+        <div class="lock" id="lock">🔒</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const monochord = document.getElementById('monochord');
+      const bridge = document.getElementById('bridge');
+      const string = document.getElementById('string');
+      const ratioLine = document.getElementById('ratioLine');
+      const timerEl = document.getElementById('timer');
+      const scoreEl = document.getElementById('score');
+      const complete = document.getElementById('complete');
+      const phaseCard = document.getElementById('phaseCard');
+      const phaseStatus = document.getElementById('phaseStatus');
+      const lock = document.getElementById('lock');
+
+      let position = 50;
+      let seconds = 60;
+      let score = 0;
+      let completed = false;
+      let dragging = false;
+
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const toPercent = (n) => clamp(n, 5, 95);
+
+      function updateBridge(newPosition) {
+        position = toPercent(newPosition);
+        bridge.style.left = position + '%';
+        bridge.setAttribute('aria-valuenow', Math.round(position));
+        const left = position;
+        const right = 100 - position;
+        const shorter = Math.min(left, right);
+        const longer = Math.max(left, right);
+        ratioLine.textContent = `Segments ${left.toFixed(0)} : ${right.toFixed(0)}  (${(shorter / longer).toFixed(2)})`;
+      }
+
+      function setFromPointer(clientX) {
+        const rect = monochord.getBoundingClientRect();
+        updateBridge((clientX - rect.left) / rect.width * 100);
+      }
+
+      function checkRatio() {
+        if (completed) return;
+        const segments = [position, 100 - position];
+        const shorter = Math.min(...segments);
+        const longer = Math.max(...segments);
+        // 1:2 means the shorter segment is half the longer segment.
+        const onTarget = Math.abs(shorter / longer - 0.5) < 0.025;
+        if (onTarget) {
+          completed = true;
+          score += 100 + seconds;
+          scoreEl.textContent = score;
+          clearInterval(countdown);
+          string.classList.add('vibrating');
+          complete.classList.add('show');
+          phaseCard.classList.remove('locked');
+          phaseStatus.textContent = 'Unlocked';
+          lock.textContent = '🔓';
+        }
+      }
+
+      monochord.addEventListener('pointerdown', (event) => {
+        if (event.target === bridge || monochord.contains(event.target)) {
+          dragging = true;
+          monochord.setPointerCapture(event.pointerId);
+          setFromPointer(event.clientX);
+        }
+      });
+      monochord.addEventListener('pointermove', (event) => {
+        if (dragging) setFromPointer(event.clientX);
+      });
+      monochord.addEventListener('pointerup', (event) => {
+        if (dragging) {
+          dragging = false;
+          if (monochord.hasPointerCapture(event.pointerId)) monochord.releasePointerCapture(event.pointerId);
+          checkRatio();
+        }
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if (completed || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+        event.preventDefault();
+        if (event.key === 'ArrowLeft') updateBridge(position - 1);
+        if (event.key === 'ArrowRight') updateBridge(position + 1);
+        checkRatio();
+      });
+
+      document.getElementById('phase2').addEventListener('click', () => {
+        alert('Phase 2 unlocked!');
+      });
+
+      const countdown = setInterval(() => {
+        if (completed) return;
+        seconds -= 1;
+        timerEl.textContent = seconds;
+        if (seconds <= 0) {
+          clearInterval(countdown);
+          timerEl.textContent = '0';
+          ratioLine.textContent = 'Time expired — press R to retry';
+        }
+      }, 1000);
+
+      window.addEventListener('keydown', (event) => {
+        if (event.key.toLowerCase() === 'r' && seconds <= 0) location.reload();
+      });
+
+      updateBridge(position);
+    })();
+  </script>
+</body>
+</html>
