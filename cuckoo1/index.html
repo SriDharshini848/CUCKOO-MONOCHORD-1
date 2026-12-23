@@ -496,6 +496,41 @@
     .phase17-success-box { text-align:center; color:#fff1c8; background:#553827; border:4px double #d7ad5d; padding:28px 48px; box-shadow:0 12px 40px #000; }
     .phase17-success-box h2 { margin:0 0 8px; font-size:38px; color:#f2cf72; }
     .phase17-success-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
+    .phase19-card { margin-top:12px; background:rgba(36,25,19,.92); border:1px solid #756044; border-radius:5px; padding:13px 18px; color:#e9ddbd; display:flex; justify-content:space-between; }
+    .phase19-card.locked { opacity:.65; } .phase19-card.unlocked { border-color:#d8ad58; }
+    .phase18 .target span { color:#c16f82; }
+    .phase18-rack { width:84%; margin:48px auto 0; display:grid; gap:20px; }
+    .phase18-string { position:relative; height:54px; opacity:.48; }
+    .phase18-string.active { opacity:1; } .phase18-string.done { opacity:.86; }
+    .phase18-string.done .string { animation:vibrate18 .018s linear infinite alternate; filter:drop-shadow(0 0 12px #fff2a6); }
+    @keyframes vibrate18 { from { transform:translateY(-8px) scaleY(.35); } to { transform:translateY(8px) scaleY(2.1); } }
+    .phase18-string .rail { top:19px; } .phase18-string .string { top:18px; }
+    .phase18-string .node { top:-2px; height:44px; }
+    .phase18-string .bridge { top:-9px; height:68px; transition:left 24ms ease-out; }
+    .phase18-label { position:absolute; left:-82px; top:6px; color:#eee1bd; font-weight:bold; }
+    .phase18-status { position:absolute; right:-92px; top:6px; color:#e68a79; font-weight:bold; }
+    .phase18-string.done .phase18-status { color:#91db93; }
+    .phase18-weight { position:absolute; z-index:8; top:-68px; width:2px; height:98px; background:#59402f; transform-origin:50% 0; pointer-events:none; }
+    .phase18-weight::after { content:""; position:absolute; left:-12px; bottom:-21px; width:26px; height:26px; border-radius:50%; background:#d1a76d; border:3px solid #39251b; }
+    .phase18-weight.w1 { left:18%; animation:phase18w1 .42s ease-in-out infinite alternate; }
+    .phase18-weight.w2 { left:50%; animation:phase18w2 .34s ease-in-out infinite alternate-reverse; }
+    .phase18-weight.w3 { left:82%; animation:phase18w3 .56s ease-in-out infinite alternate; }
+    @keyframes phase18w1 { from { transform:rotate(-62deg); } to { transform:rotate(62deg); } }
+    @keyframes phase18w2 { from { transform:rotate(-58deg); } to { transform:rotate(58deg); } }
+    @keyframes phase18w3 { 0%,100% { transform:rotate(-38deg) translateX(-7px); } 50% { transform:rotate(38deg) translateX(7px); } }
+    .phase18-pendulum { position:absolute; z-index:9; top:-85px; width:3px; height:115px; background:#59402f; transform-origin:50% 0; animation:phase18pendulum .9s ease-in-out infinite alternate; pointer-events:none; }
+    .phase18-pendulum::after { content:""; position:absolute; left:-16px; bottom:-26px; width:35px; height:35px; border-radius:50%; background:#d2b078; border:3px solid #39251b; }
+    .phase18-pendulum.p1 { left:32%; } .phase18-pendulum.p2 { left:68%; animation-direction:alternate-reverse; }
+    @keyframes phase18pendulum { from { transform:rotate(-48deg); } to { transform:rotate(48deg); } }
+    .phase18-feedback { position:absolute; z-index:12; left:50%; top:17%; transform:translate(-50%,-50%); font-size:24px; font-weight:bold; text-shadow:0 3px 3px #000; opacity:0; pointer-events:none; }
+    .phase18-feedback.correct { color:#91db93; } .phase18-feedback.danger { color:#ff806f; }
+    .phase18-feedback.show { animation:phase18Feedback .7s ease-out; }
+    @keyframes phase18Feedback { 0% { opacity:0; transform:translate(-50%,-50%) scale(.7); } 25% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 100% { opacity:0; transform:translate(-50%,-75%) scale(1); } }
+    .phase18-success { position:absolute; z-index:20; inset:0; display:none; place-items:center; background:rgba(28,20,15,.9); backdrop-filter:blur(3px); }
+    .phase18-success.show { display:grid; }
+    .phase18-success-box { text-align:center; color:#fff1c8; background:#553827; border:4px double #d7ad5d; padding:28px 48px; box-shadow:0 12px 40px #000; }
+    .phase18-success-box h2 { margin:0 0 8px; font-size:38px; color:#f2cf72; }
+    .phase18-success-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
     @media (max-width:700px) {
       .game { padding:14px 10px 25px; }
       header { align-items:flex-start; } .stats { gap:5px; } .stat { min-width:68px; padding:6px; }
@@ -526,6 +561,8 @@
       <button type="button" data-view="phase16" disabled>Phase 16</button>
       <button type="button" data-view="phase17" disabled>Level 5 · Phase 17</button>
       <button type="button" data-view="phase18" disabled>Phase 18</button>
+      <button type="button" data-view="phase19" disabled>Phase 19</button>
+      <button type="button" data-view="phase19" disabled>Phase 19</button>
     </nav>
     <div class="phase-view" id="phase1View">
     <header>
@@ -1376,6 +1413,72 @@
         </div>
       </div>
     </div>
+    <div class="phase-view hidden" id="phase18View">
+      <header>
+        <div>
+          <h1>Level 5 · Phase 18</h1>
+          <div class="subtitle">Multiple Cuckoo Weights</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Time</small><strong id="phase18Timer">40</strong></div>
+          <div class="stat"><small>Score</small><strong id="phase18Score">0</strong></div>
+          <div class="combo"><small>Combo</small><strong id="phase18Combo">0×</strong></div>
+        </div>
+      </header>
+      <section class="scene phase18" id="phase18Scene" aria-label="Multiple cuckoo weight challenge">
+        <div class="gear"></div><div class="window"><div class="moon"></div></div>
+        <div class="target">Avoid weights <span>2:3 · 3:5 · 1:4</span></div>
+        <div class="table"></div>
+        <div class="phase18-feedback" id="phase18Feedback"></div>
+        <div class="phase18-rack">
+          <div class="phase18-string active" data-index="0" data-target="40">
+            <div class="phase18-label">2:3</div>
+            <div class="phase18-pendulum p1"></div><div class="phase18-weight w1"></div>
+            <div class="rail"></div><div class="string"></div><div class="node left"></div><div class="node right"></div>
+            <div class="bridge" data-position="35" role="slider" aria-label="2:3 first bridge" tabindex="0"></div>
+            <div class="bridge" data-position="55" role="slider" aria-label="2:3 second bridge" tabindex="-1"></div>
+            <div class="bridge" data-position="75" role="slider" aria-label="2:3 third bridge" tabindex="-1"></div>
+            <div class="phase18-status">Active</div>
+          </div>
+          <div class="phase18-string" data-index="1" data-target="37.5">
+            <div class="phase18-label">3:5</div>
+            <div class="phase18-pendulum p2"></div><div class="phase18-weight w2"></div>
+            <div class="rail"></div><div class="string"></div><div class="node left"></div><div class="node right"></div>
+            <div class="bridge" data-position="35" role="slider" aria-label="3:5 first bridge" tabindex="-1"></div>
+            <div class="bridge" data-position="55" role="slider" aria-label="3:5 second bridge" tabindex="-1"></div>
+            <div class="bridge" data-position="75" role="slider" aria-label="3:5 third bridge" tabindex="-1"></div>
+            <div class="phase18-status">Waiting</div>
+          </div>
+          <div class="phase18-string" data-index="2" data-target="20">
+            <div class="phase18-label">1:4</div>
+            <div class="phase18-weight w3"></div>
+            <div class="rail"></div><div class="string"></div><div class="node left"></div><div class="node right"></div>
+            <div class="bridge" data-position="35" role="slider" aria-label="1:4 first bridge" tabindex="-1"></div>
+            <div class="bridge" data-position="55" role="slider" aria-label="1:4 second bridge" tabindex="-1"></div>
+            <div class="bridge" data-position="75" role="slider" aria-label="1:4 third bridge" tabindex="-1"></div>
+            <div class="phase18-status">Waiting</div>
+          </div>
+        </div>
+        <div class="phase18-success" id="phase18Success">
+          <div class="phase18-success-box">
+            <h2>Multiple Cuckoo Weights Completed</h2>
+            <div>All ratios achieved safely</div>
+            <div id="phase18FinalScore"></div>
+            <button id="phase19Button" type="button">Enter Phase 19 →</button>
+          </div>
+        </div>
+      </section>
+      <div class="panel">
+        <div class="instructions">
+          <strong>Instructions:</strong> Move the indicated first bridge to <kbd>40%</kbd>, <kbd>37.5%</kbd>, or <kbd>20%</kbd>.
+          Avoid multiple fast weights and synchronize with pendulums. Collisions reset combo.
+        </div>
+        <div class="phase19-card locked" id="phase19Card">
+          <div><strong>Phase 19</strong><br><small id="phase19Status">Locked</small></div>
+          <div id="phase19Lock">🔒</div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -1515,6 +1618,7 @@
         document.getElementById('phase15View').classList.toggle('hidden', button.dataset.view !== 'phase15');
         document.getElementById('phase16View').classList.toggle('hidden', button.dataset.view !== 'phase16');
         document.getElementById('phase17View').classList.toggle('hidden', button.dataset.view !== 'phase17');
+        document.getElementById('phase18View').classList.toggle('hidden', button.dataset.view !== 'phase18');
         if (button.dataset.view === 'phase3') document.getElementById('phase3Bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase4') document.getElementById('phase4Bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase5') document.getElementById('phase5BridgeA').focus({ preventScroll: true });
@@ -1530,7 +1634,7 @@
         if (button.dataset.view === 'phase15') document.querySelector('.phase15-string.active .bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase16') document.querySelector('.phase16-string.active .bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase17') document.querySelector('.phase17-string.active .bridge').focus({ preventScroll: true });
-        if (button.dataset.view === 'phase17') document.querySelector('.phase17-string.active .bridge').focus({ preventScroll: true });
+        if (button.dataset.view === 'phase18') document.querySelector('.phase18-string.active .bridge').focus({ preventScroll: true });
       });
     });
 
@@ -3543,6 +3647,125 @@
       });
       const countdown=setInterval(()=>{
         if(completed || document.getElementById('phase17View').classList.contains('hidden'))return;
+        seconds--;timerEl.textContent=seconds;
+        if(seconds<=0){clearInterval(countdown);timerEl.textContent='0';}
+      },1000);
+      setActive();
+    })();
+
+    (() => {
+      const scene=document.getElementById('phase18Scene');
+      const strings=[...document.querySelectorAll('.phase18-string')];
+      const timerEl=document.getElementById('phase18Timer');
+      const scoreEl=document.getElementById('phase18Score');
+      const comboEl=document.getElementById('phase18Combo');
+      const feedback=document.getElementById('phase18Feedback');
+      const success=document.getElementById('phase18Success');
+      const finalScore=document.getElementById('phase18FinalScore');
+      let activeIndex=0,seconds=40,score=0,combo=0,completed=false,dragging=null,cooldown=false;
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
+      function setBridge(item,value){
+        const bridge=item.querySelector('.bridge');
+        value=clamp(value,5,95);
+        bridge.dataset.position=value;
+        bridge.style.left=value+'%';
+        bridge.setAttribute('aria-valuenow',Math.round(value));
+      }
+      function showFeedback(text,kind){
+        feedback.textContent=text;
+        feedback.className=`phase18-feedback ${kind}`;
+        void feedback.offsetWidth;
+        feedback.classList.add('show');
+      }
+      function collisionDetected(item){
+        if(completed || cooldown)return false;
+        const br=item.querySelector('.bridge').getBoundingClientRect();
+        for(const weight of item.querySelectorAll('.phase18-weight')){
+          const wr=weight.getBoundingClientRect();
+          if(Math.abs((br.left+br.width/2)-(wr.left+wr.width/2))<24 &&
+             br.top<wr.bottom && br.bottom>wr.top){
+            cooldown=true;combo=0;comboEl.textContent='0×';
+            showFeedback('Cuckoo Collision!','danger');
+            setTimeout(()=>cooldown=false,300);
+            return true;
+          }
+        }
+        return false;
+      }
+      function setActive(){
+        strings.forEach((item,index)=>{
+          item.classList.toggle('active',index===activeIndex);
+          item.querySelectorAll('.bridge').forEach((bridge,bindex)=>bridge.tabIndex=index===activeIndex&&bindex===0?0:-1);
+          if(index===activeIndex)item.querySelector('.phase18-status').textContent='Active';
+        });
+      }
+      function checkCurrent(item){
+        if(completed || Number(item.dataset.index)!==activeIndex || collisionDetected(item))return;
+        const target=Number(item.dataset.target);
+        const position=Number(item.querySelector('.bridge').dataset.position);
+        if(Math.abs(position-target)>0.5)return;
+        item.classList.remove('active');item.classList.add('done');
+        item.querySelector('.phase18-status').textContent='Safe';
+        combo++;comboEl.textContent=combo+'×';
+        score+=900+combo*combo*220;
+        seconds+=10;timerEl.textContent=seconds;
+        scoreEl.textContent=score;
+        showFeedback(`${item.querySelector('.phase18-label').textContent} Safe · +10s`,'correct');
+        activeIndex++;
+        if(activeIndex>=strings.length){
+          completed=true;clearInterval(countdown);
+          success.classList.add('show');
+          finalScore.textContent=`Score ${score}`;
+          document.getElementById('phase19Card').classList.remove('locked');
+          document.getElementById('phase19Card').classList.add('unlocked');
+          document.getElementById('phase19Status').textContent='Unlocked';
+          document.getElementById('phase19Lock').textContent='🔓';
+          document.querySelector('.phase-nav [data-view="phase19"]').disabled=false;
+        }else{
+          setActive();
+          strings[activeIndex].querySelector('.bridge').focus();
+        }
+      }
+
+      strings.forEach(item=>{
+        const bridges=[...item.querySelectorAll('.bridge')];
+        bridges.forEach((bridge,index)=>{
+          bridge.style.left=bridge.dataset.position+'%';
+          bridge.addEventListener('pointerdown',(event)=>{
+            if(completed || Number(item.dataset.index)!==activeIndex || index!==0)return;
+            event.stopPropagation();dragging=item;
+            scene.classList.add('dragging');
+            bridge.setPointerCapture(event.pointerId);
+          });
+          bridge.addEventListener('pointermove',(event)=>{
+            if(dragging!==item || index!==0)return;
+            const rect=item.getBoundingClientRect();
+            setBridge(item,(event.clientX-rect.left)/rect.width*100);
+            collisionDetected(item);
+          });
+          bridge.addEventListener('pointerup',(event)=>{
+            if(dragging!==item || index!==0)return;
+            dragging=null;scene.classList.remove('dragging');
+            if(bridge.hasPointerCapture(event.pointerId))bridge.releasePointerCapture(event.pointerId);
+            checkCurrent(item);
+          });
+        });
+      });
+      window.addEventListener('keydown',(event)=>{
+        if(document.getElementById('phase18View').classList.contains('hidden') || completed)return;
+        if(event.key!=='ArrowLeft' && event.key!=='ArrowRight')return;
+        event.preventDefault();
+        const item=strings[activeIndex],bridge=item.querySelector('.bridge');
+        setBridge(item,Number(bridge.dataset.position)+(event.key==='ArrowRight'?1:-1));
+        collisionDetected(item);checkCurrent(item);
+      });
+      document.getElementById('phase19Button').addEventListener('click',()=>{
+        document.querySelector('.phase-nav [data-view="phase19"]').disabled=false;
+        document.querySelector('.phase-nav [data-view="phase19"]').click();
+      });
+      const countdown=setInterval(()=>{
+        if(completed || document.getElementById('phase18View').classList.contains('hidden'))return;
         seconds--;timerEl.textContent=seconds;
         if(seconds<=0){clearInterval(countdown);timerEl.textContent='0';}
       },1000);
