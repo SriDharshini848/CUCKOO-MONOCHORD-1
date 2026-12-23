@@ -157,6 +157,20 @@
     .level-success-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
     .level2-card { margin-top:12px; background:rgba(36,25,19,.92); border:1px solid #756044; border-radius:5px; padding:13px 18px; color:#e9ddbd; display:flex; justify-content:space-between; }
     .level2-card.locked { opacity:.65; } .level2-card.unlocked { border-color:#d8ad58; }
+    .phase5 .target span { color:#4d8290; }
+    .phase5 .monochord { top:59%; }
+    .phase5 .bridge { transition:left 75ms ease-out; }
+    .phase5.dragging .bridge { transition:left 25ms linear; }
+    .phase5 .string.vibrating { animation:vibrate5 .045s linear infinite alternate; filter:drop-shadow(0 0 8px #fff2a6); }
+    @keyframes vibrate5 { from { transform:translateY(-5px) scaleY(.65); } to { transform:translateY(5px) scaleY(1.6); } }
+    .phase5-success { position:absolute; z-index:20; inset:0; display:none; place-items:center; background:rgba(28,20,15,.86); backdrop-filter:blur(3px); }
+    .phase5-success.show { display:grid; }
+    .phase5-success-box { text-align:center; color:#fff1c8; background:#553827; border:4px double #d7ad5d; padding:28px 48px; box-shadow:0 12px 40px #000; }
+    .phase5-success-box h2 { margin:0 0 8px; font-size:38px; color:#f2cf72; }
+    .phase5-success-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
+    .phase6-card { margin-top:12px; background:rgba(36,25,19,.92); border:1px solid #756044; border-radius:5px; padding:13px 18px; color:#e9ddbd; display:flex; justify-content:space-between; }
+    .phase6-card.locked { opacity:.65; } .phase6-card.unlocked { border-color:#d8ad58; }
+    .section-label { position:absolute; bottom:-55px; color:#eee1bd; font-weight:bold; text-shadow:0 2px 2px #000; transform:translateX(-50%); pointer-events:none; }
     .complete {
       position:absolute; z-index:20; inset:0; display:none; place-items:center;
       background:rgba(28,20,15,.82); backdrop-filter:blur(3px);
@@ -182,6 +196,7 @@
       <button type="button" data-view="phase3">Phase 3</button>
       <button type="button" data-view="phase4" disabled>Phase 4</button>
       <button type="button" data-view="phase5" disabled>Level 2 · Phase 5</button>
+      <button type="button" data-view="phase6" disabled>Phase 6</button>
     </nav>
     <div class="phase-view" id="phase1View">
     <header>
@@ -322,6 +337,53 @@
         </div>
       </div>
     </div>
+
+    <div class="phase-view hidden" id="phase5View">
+      <header>
+        <div>
+          <h1>Level 2 · Phase 5</h1>
+          <div class="subtitle">Two-Node Challenge</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Time</small><strong id="phase5Timer">40</strong></div>
+          <div class="stat"><small>Score</small><strong id="phase5Score">0</strong></div>
+          <div class="combo"><small>Combo</small><strong id="phase5Combo">0×</strong></div>
+        </div>
+      </header>
+      <section class="scene phase5" id="phase5Scene" aria-label="Two movable bridge challenge">
+        <div class="gear"></div>
+        <div class="window"><div class="moon"></div></div>
+        <div class="target">First Sections <span>2 : 5</span></div>
+        <div class="table"></div>
+        <div class="monochord" id="phase5Monochord">
+          <div class="rail"></div>
+          <div class="string" id="phase5String"></div>
+          <div class="node left"></div>
+          <div class="node right"></div>
+          <div class="bridge" id="phase5BridgeA" data-bridge="a" role="slider" aria-label="First movable bridge" aria-valuemin="5" aria-valuemax="95" aria-valuenow="35" tabindex="0"></div>
+          <div class="bridge" id="phase5BridgeB" data-bridge="b" role="slider" aria-label="Second movable bridge" aria-valuemin="5" aria-valuemax="95" aria-valuenow="65" tabindex="0"></div>
+          <div class="section-label" id="phase5Sections">Sections 35 : 30 : 35</div>
+        </div>
+        <div class="phase5-success" id="phase5Success">
+          <div class="phase5-success-box">
+            <h2>Challenge Completed</h2>
+            <div>Two-node 2:5 placement achieved</div>
+            <div id="phase5FinalScore"></div>
+            <button id="phase6Button" type="button">Enter Phase 6 →</button>
+          </div>
+        </div>
+      </section>
+      <div class="panel">
+        <div class="instructions">
+          <strong>Instructions:</strong> Set the two bridges so the first two sections have ratio <kbd>2 : 5</kbd>.
+          Click or drag a bridge; use <kbd>Tab</kbd> to select it, then <kbd>←</kbd>/<kbd>→</kbd>. Exact target: 20% and 70%.
+        </div>
+        <div class="phase6-card locked" id="phase6Card">
+          <div><strong>Phase 6</strong><br><small id="phase6Status">Locked</small></div>
+          <div id="phase6Lock">🔒</div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -439,8 +501,8 @@
           alert('Phase 2 is unlocked!');
           return;
         }
-        if (button.dataset.view === 'phase5') {
-          alert('Level 2 · Phase 5 unlocked!');
+        if (button.dataset.view === 'phase6') {
+          alert('Phase 6 unlocked!');
           return;
         }
         document.querySelectorAll('.phase-nav button').forEach((item) => item.classList.remove('active'));
@@ -448,8 +510,10 @@
         document.getElementById('phase1View').classList.toggle('hidden', button.dataset.view !== 'phase1');
         document.getElementById('phase3View').classList.toggle('hidden', button.dataset.view !== 'phase3');
         document.getElementById('phase4View').classList.toggle('hidden', button.dataset.view !== 'phase4');
+        document.getElementById('phase5View').classList.toggle('hidden', button.dataset.view !== 'phase5');
         if (button.dataset.view === 'phase3') document.getElementById('phase3Bridge').focus({ preventScroll: true });
         if (button.dataset.view === 'phase4') document.getElementById('phase4Bridge').focus({ preventScroll: true });
+        if (button.dataset.view === 'phase5') document.getElementById('phase5BridgeA').focus({ preventScroll: true });
       });
     });
 
@@ -707,6 +771,131 @@
       }, 1000);
 
       setBridge(position);
+    })();
+
+    (() => {
+      const monochord = document.getElementById('phase5Monochord');
+      const scene = document.getElementById('phase5Scene');
+      const bridgeA = document.getElementById('phase5BridgeA');
+      const bridgeB = document.getElementById('phase5BridgeB');
+      const string = document.getElementById('phase5String');
+      const sections = document.getElementById('phase5Sections');
+      const timerEl = document.getElementById('phase5Timer');
+      const scoreEl = document.getElementById('phase5Score');
+      const comboEl = document.getElementById('phase5Combo');
+      const success = document.getElementById('phase5Success');
+      const finalScore = document.getElementById('phase5FinalScore');
+      const phase6Card = document.getElementById('phase6Card');
+      const phase6Status = document.getElementById('phase6Status');
+      const phase6Lock = document.getElementById('phase6Lock');
+
+      let positions = { a: 35, b: 65 };
+      let active = 'a';
+      let dragging = null;
+      let seconds = 40;
+      let score = 0;
+      let combo = 0;
+      let completed = false;
+
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      function setBridge(name, value) {
+        const other = name === 'a' ? positions.b : positions.a;
+        const min = name === 'a' ? 5 : positions.a + 5;
+        const max = name === 'a' ? positions.b - 5 : 95;
+        positions[name] = clamp(value, min, max);
+        const bridge = name === 'a' ? bridgeA : bridgeB;
+        bridge.style.left = positions[name] + '%';
+        bridge.setAttribute('aria-valuenow', Math.round(positions[name]));
+        const a = positions.a;
+        const b = positions.b;
+        sections.textContent = `Sections ${a.toFixed(1)} : ${(b - a).toFixed(1)} : ${(100 - b).toFixed(1)}`;
+      }
+      function setFromPointer(name, clientX) {
+        const rect = monochord.getBoundingClientRect();
+        setBridge(name, (clientX - rect.left) / rect.width * 100);
+      }
+      function checkRatio() {
+        if (completed) return;
+        const exactA = Math.abs(positions.a - 20) < 0.35;
+        const exactB = Math.abs(positions.b - 70) < 0.35;
+        if (!exactA || !exactB) {
+          combo = 0;
+          comboEl.textContent = '0×';
+          return;
+        }
+        combo += 1;
+        comboEl.textContent = combo + '×';
+        score += 200 + (combo * 50) + seconds;
+        scoreEl.textContent = score;
+        completed = true;
+        clearInterval(countdown);
+        string.classList.add('vibrating');
+        sections.textContent = 'Perfect 2 : 5 placement!';
+        success.classList.add('show');
+        finalScore.textContent = `Score ${score}`;
+        phase6Card.classList.remove('locked');
+        phase6Card.classList.add('unlocked');
+        phase6Status.textContent = 'Unlocked';
+        phase6Lock.textContent = '🔓';
+        document.querySelector('.phase-nav [data-view="phase6"]').disabled = false;
+      }
+
+      [bridgeA, bridgeB].forEach((bridge) => {
+        bridge.addEventListener('pointerdown', (event) => {
+          event.stopPropagation();
+          active = bridge.dataset.bridge;
+          dragging = active;
+          scene.classList.add('dragging');
+          monochord.setPointerCapture(event.pointerId);
+          setFromPointer(active, event.clientX);
+        });
+        bridge.addEventListener('focus', () => active = bridge.dataset.bridge);
+      });
+      monochord.addEventListener('pointermove', (event) => {
+        if (dragging) setFromPointer(dragging, event.clientX);
+      });
+      monochord.addEventListener('pointerup', (event) => {
+        if (!dragging) return;
+        dragging = null;
+        scene.classList.remove('dragging');
+        if (monochord.hasPointerCapture(event.pointerId)) monochord.releasePointerCapture(event.pointerId);
+        checkRatio();
+      });
+      monochord.addEventListener('pointercancel', () => {
+        dragging = null;
+        scene.classList.remove('dragging');
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if (document.getElementById('phase5View').classList.contains('hidden')) return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+          if (event.key.toLowerCase() === 'r' && seconds <= 0) location.reload();
+          return;
+        }
+        event.preventDefault();
+        if (completed) return;
+        setBridge(active, positions[active] + (event.key === 'ArrowRight' ? 1 : -1));
+        checkRatio();
+      });
+
+      document.getElementById('phase6Button').addEventListener('click', () => {
+        document.querySelector('.phase-nav [data-view="phase6"]').disabled = false;
+        document.querySelector('.phase-nav [data-view="phase6"]').click();
+      });
+
+      const countdown = setInterval(() => {
+        if (completed || document.getElementById('phase5View').classList.contains('hidden')) return;
+        seconds -= 1;
+        timerEl.textContent = seconds;
+        if (seconds <= 0) {
+          clearInterval(countdown);
+          timerEl.textContent = '0';
+          sections.textContent = 'Time expired — press R to retry';
+        }
+      }, 1000);
+
+      setBridge('a', 35);
+      setBridge('b', 65);
     })();
   </script>
 </body>
