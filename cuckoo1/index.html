@@ -115,6 +115,32 @@
     .phase-card { background:rgba(36,25,19,.92); border:1px solid #756044; border-radius:5px; padding:13px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .phase-card.locked { opacity:.7; }
     .lock { font-size:24px; }
+    .phase-nav { position:relative; z-index:30; display:flex; gap:8px; margin:0 0 18px; }
+    .phase-nav button { border:1px solid #a98752; background:#34251d; color:#edddb7; padding:7px 13px; font:inherit; cursor:pointer; border-radius:4px; }
+    .phase-nav button.active { background:#d2aa62; color:#302016; }
+    .phase-nav button:disabled { opacity:.45; cursor:not-allowed; }
+    .phase-view.hidden { display:none; }
+    .combo { min-width:92px; text-align:center; background:rgba(30,21,16,.88); border:1px solid #af8848; border-radius:8px; padding:8px 12px; color:#fff4d7; }
+    .combo small { display:block; color:#d9bd84; text-transform:uppercase; letter-spacing:.16em; font-size:10px; }
+    .combo strong { font-size:24px; color:#f2cf72; }
+    .phase3 .target span { color:#39705e; }
+    .phase3 .monochord { top:59%; }
+    .phase3 .bridge { transition:left 90ms ease-out; }
+    .phase3.dragging .bridge { transition:left 35ms linear; }
+    .phase3 .string.vibrating { animation:vibrate3 .065s linear infinite alternate; filter:drop-shadow(0 0 5px #fff2a6); }
+    @keyframes vibrate3 { from { transform:translateY(-3px) scaleY(.8); } to { transform:translateY(3px) scaleY(1.35); } }
+    .phase3 .ratio-line { bottom:-32px; }
+    .combo-feedback { position:absolute; left:50%; top:25%; transform:translate(-50%,-50%) scale(.85); z-index:10; color:#f7d978; font-size:26px; font-weight:bold; text-shadow:0 3px 3px #000; opacity:0; pointer-events:none; }
+    .combo-feedback.pop { animation:comboPop .55s ease-out; }
+    @keyframes comboPop { 0% { opacity:0; transform:translate(-50%,-50%) scale(.7); } 25% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 100% { opacity:0; transform:translate(-50%,-70%) scale(1); } }
+    .phase3-success { position:absolute; z-index:20; inset:0; display:none; place-items:center; background:rgba(28,20,15,.82); backdrop-filter:blur(3px); }
+    .phase3-success.show { display:grid; }
+    .phase3-success-box { text-align:center; color:#fff1c8; background:#553827; border:4px double #d7ad5d; padding:28px 48px; box-shadow:0 12px 40px #000; }
+    .phase3-success-box h2 { margin:0 0 8px; font-size:38px; color:#f2cf72; }
+    .phase3-success-box button { margin-top:12px; border:0; background:#d8ad58; color:#322217; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; }
+    .phase4-card { margin-top:12px; background:rgba(36,25,19,.92); border:1px solid #756044; border-radius:5px; padding:13px 18px; color:#e9ddbd; display:flex; justify-content:space-between; }
+    .phase4-card.unlocked { opacity:1; border-color:#d8ad58; }
+    .phase4-card.locked { opacity:.65; }
     .complete {
       position:absolute; z-index:20; inset:0; display:none; place-items:center;
       background:rgba(28,20,15,.82); backdrop-filter:blur(3px);
@@ -134,6 +160,12 @@
 </head>
 <body>
   <main class="game">
+    <nav class="phase-nav" aria-label="Level phases">
+      <button type="button" class="active" data-view="phase1">Phase 1</button>
+      <button type="button" data-view="phase2" disabled>Phase 2</button>
+      <button type="button" data-view="phase3">Phase 3</button>
+    </nav>
+    <div class="phase-view" id="phase1View">
     <header>
       <div>
         <h1>Level 1 · Phase 1</h1>
@@ -175,6 +207,54 @@
       <div class="phase-card" id="phaseCard">
         <div><strong>Phase 2</strong><br><small id="phaseStatus">Locked</small></div>
         <div class="lock" id="lock">🔒</div>
+      </div>
+    </div>
+    </div>
+
+    <div class="phase-view hidden" id="phase3View">
+      <header>
+        <div>
+          <h1>Level 1 · Phase 3</h1>
+          <div class="subtitle">Basic String Division</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Time</small><strong id="phase3Timer">60</strong></div>
+          <div class="stat"><small>Score</small><strong id="phase3Score">0</strong></div>
+          <div class="combo"><small>Combo</small><strong id="phase3Combo">0×</strong></div>
+        </div>
+      </header>
+      <section class="scene phase3" id="phase3Scene" aria-label="Basic string division puzzle">
+        <div class="gear"></div>
+        <div class="window"><div class="moon"></div></div>
+        <div class="target">String Ratio <span>2 : 3</span></div>
+        <div class="table"></div>
+        <div class="combo-feedback" id="comboFeedback">Combo 1×</div>
+        <div class="monochord" id="phase3Monochord">
+          <div class="rail"></div>
+          <div class="string" id="phase3String"></div>
+          <div class="node left"></div>
+          <div class="node right"></div>
+          <div class="bridge" id="phase3Bridge" role="slider" aria-label="Movable bridge" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0"></div>
+          <div class="ratio-line" id="phase3Ratio">Segments 50 : 50</div>
+        </div>
+        <div class="phase3-success" id="phase3Success">
+          <div class="phase3-success-box">
+            <h2>Phase 3 Completed</h2>
+            <div>Exact 2:3 division achieved</div>
+            <div id="phase3FinalScore"></div>
+            <button id="phase4Button" type="button">Enter Phase 4 →</button>
+          </div>
+        </div>
+      </section>
+      <div class="panel">
+        <div class="instructions">
+          <strong>Instructions:</strong> Divide the string into sections matching <kbd>2 : 3</kbd>.
+          Use <kbd>←</kbd> / <kbd>→</kbd> or drag smoothly. The exact bridge position is 40% or 60%.
+        </div>
+        <div class="phase4-card locked" id="phase4Card">
+          <div><strong>Phase 4</strong><br><small id="phase4Status">Locked</small></div>
+          <div class="lock" id="phase4Lock">🔒</div>
+        </div>
       </div>
     </div>
   </main>
@@ -234,6 +314,8 @@
           phaseCard.classList.remove('locked');
           phaseStatus.textContent = 'Unlocked';
           lock.textContent = '🔓';
+          const phase2Nav = document.querySelector('.phase-nav [data-view="phase2"]');
+          if (phase2Nav) phase2Nav.disabled = false;
         }
       }
 
@@ -268,7 +350,7 @@
       });
 
       const countdown = setInterval(() => {
-        if (completed) return;
+        if (completed || document.getElementById('phase3View').classList.contains('hidden')) return;
         seconds -= 1;
         timerEl.textContent = seconds;
         if (seconds <= 0) {
@@ -283,6 +365,150 @@
       });
 
       updateBridge(position);
+    })();
+
+    document.querySelectorAll('.phase-nav button[data-view]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (button.disabled) return;
+        if (button.dataset.view === 'phase2') {
+          alert('Phase 2 is unlocked!');
+          return;
+        }
+        document.querySelectorAll('.phase-nav button').forEach((item) => item.classList.remove('active'));
+        button.classList.add('active');
+        document.getElementById('phase1View').classList.toggle('hidden', button.dataset.view !== 'phase1');
+        document.getElementById('phase3View').classList.toggle('hidden', button.dataset.view !== 'phase3');
+        if (button.dataset.view === 'phase3') document.getElementById('phase3Bridge').focus({ preventScroll: true });
+      });
+    });
+
+    (() => {
+      const monochord = document.getElementById('phase3Monochord');
+      const scene = document.getElementById('phase3Scene');
+      const bridge = document.getElementById('phase3Bridge');
+      const string = document.getElementById('phase3String');
+      const ratioLine = document.getElementById('phase3Ratio');
+      const timerEl = document.getElementById('phase3Timer');
+      const scoreEl = document.getElementById('phase3Score');
+      const comboEl = document.getElementById('phase3Combo');
+      const comboFeedback = document.getElementById('comboFeedback');
+      const success = document.getElementById('phase3Success');
+      const finalScore = document.getElementById('phase3FinalScore');
+      const phase4Card = document.getElementById('phase4Card');
+      const phase4Status = document.getElementById('phase4Status');
+      const phase4Lock = document.getElementById('phase4Lock');
+
+      let position = 50;
+      let targetPosition = 50;
+      let seconds = 60;
+      let score = 0;
+      let combo = 0;
+      let completed = false;
+      let dragging = false;
+      let lastNudge = 0;
+
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+      function setBridge(value) {
+        position = clamp(value, 5, 95);
+        bridge.style.left = position + '%';
+        bridge.setAttribute('aria-valuenow', Math.round(position));
+        ratioLine.textContent = `Segments ${position.toFixed(1)} : ${(100 - position).toFixed(1)}  (2:3 target)`;
+      }
+
+      function setFromPointer(clientX) {
+        const rect = monochord.getBoundingClientRect();
+        targetPosition = clamp((clientX - rect.left) / rect.width * 100, 5, 95);
+        setBridge(targetPosition);
+      }
+
+      function showCombo() {
+        comboFeedback.textContent = `Combo ${combo}×`;
+        comboFeedback.classList.remove('pop');
+        void comboFeedback.offsetWidth;
+        comboFeedback.classList.add('pop');
+      }
+
+      function checkExactRatio() {
+        if (completed) return;
+        // Exact 2:3 divisions occur at 40% or 60% of the string.
+        const exact = position === 40 || position === 60 ||
+          Math.abs(position - 40) < 0.35 || Math.abs(position - 60) < 0.35;
+        if (!exact) {
+          combo = 0;
+          comboEl.textContent = '0×';
+          return;
+        }
+        combo += 1;
+        comboEl.textContent = combo + '×';
+        showCombo();
+        score += 100 + (combo * 25) + seconds;
+        scoreEl.textContent = score;
+        completed = true;
+        clearInterval(countdown);
+        string.classList.add('vibrating');
+        success.classList.add('show');
+        finalScore.textContent = `Score ${score}`;
+        phase4Card.classList.remove('locked');
+        phase4Card.classList.add('unlocked');
+        phase4Status.textContent = 'Unlocked';
+        phase4Lock.textContent = '🔓';
+      }
+
+      monochord.addPointerCapture = monochord.setPointerCapture;
+      monochord.addEventListener('pointerdown', (event) => {
+        dragging = true;
+        scene.classList.add('dragging');
+        monochord.setPointerCapture(event.pointerId);
+        setFromPointer(event.clientX);
+      });
+      monochord.addEventListener('pointermove', (event) => {
+        if (dragging) setFromPointer(event.clientX);
+      });
+      monochord.addEventListener('pointerup', (event) => {
+        if (!dragging) return;
+        dragging = false;
+        scene.classList.remove('dragging');
+        if (monochord.hasPointerCapture(event.pointerId)) monochord.releasePointerCapture(event.pointerId);
+        checkExactRatio();
+      });
+      monochord.addEventListener('pointercancel', () => {
+        dragging = false;
+        scene.classList.remove('dragging');
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if (document.getElementById('phase3View').classList.contains('hidden')) return;
+        if (completed && event.key.toLowerCase() !== 'r') return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+          if (event.key.toLowerCase() === 'r' && seconds <= 0) location.reload();
+          return;
+        }
+        event.preventDefault();
+        const now = performance.now();
+        const step = now - lastNudge > 120 ? 2 : 1;
+        lastNudge = now;
+        targetPosition = clamp(targetPosition + (event.key === 'ArrowRight' ? step : -step), 5, 95);
+        setBridge(targetPosition);
+        checkExactRatio();
+      });
+
+      document.getElementById('phase4Button').addEventListener('click', () => {
+        alert('Phase 4 unlocked!');
+      });
+
+      const countdown = setInterval(() => {
+        if (completed) return;
+        seconds -= 1;
+        timerEl.textContent = seconds;
+        if (seconds <= 0) {
+          clearInterval(countdown);
+          timerEl.textContent = '0';
+          ratioLine.textContent = 'Time expired — press R to retry';
+        }
+      }, 1000);
+
+      setBridge(position);
     })();
   </script>
 </body>
